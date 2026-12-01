@@ -1,0 +1,1047 @@
+\documentclass[12pt,letterpaper]{article}
+
+\usepackage[letterpaper,margin=1in]{geometry}
+\usepackage{mathptmx}
+\usepackage[T1]{fontenc}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{array}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{xcolor}
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric}
+\usepackage{hyperref}
+
+\definecolor{primary}{RGB}{11,19,43}
+\definecolor{accent}{RGB}{13,148,136}
+\definecolor{accent2}{RGB}{180,83,9}
+\definecolor{muted}{RGB}{71,85,105}
+\definecolor{softbg}{RGB}{244,246,249}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=primary,
+  pdftitle={Learning When to Answer, Retrieve, or Reason: A Cost-Aware, Confidence-Calibrated Controller for LLM Question Answering},
+  pdfauthor={Vinit Pareshkumar Lad}
+}
+
+\captionsetup{font=small,labelfont=bf,justification=centering,skip=6pt}
+
+% Double-spaced body text matching CSUDH M.S. Project Report template
+\linespread{1.55}
+\setlength{\parindent}{0.5in}
+\setlength{\parskip}{0pt}
+\raggedbottom
+\setlength{\headheight}{15pt}
+
+% Front-matter page style: bottom-center Roman numerals
+\fancypagestyle{frontmatter}{%
+  \fancyhf{}%
+  \cfoot{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% Body-matter page style: top-right Arabic numerals (matching CSUDH template)
+\fancypagestyle{bodymatter}{%
+  \fancyhf{}%
+  \rhead{\thepage}%
+  \renewcommand{\headrulewidth}{0pt}%
+  \renewcommand{\footrulewidth}{0pt}%
+}
+
+% Rename standard headings to match CSUDH template ALL-CAPS style
+\renewcommand{\contentsname}{\hfill TABLE OF CONTENTS \hfill}
+\renewcommand{\listtablename}{\hfill LIST OF TABLES \hfill}
+\renewcommand{\listfigurename}{\hfill LIST OF FIGURES \hfill}
+\renewcommand{\refname}{}
+
+% Clean single-spaced code listings for Appendix
+\lstset{
+  basicstyle=\ttfamily\footnotesize\linespread{1.0}\selectfont,
+  backgroundcolor=\color{softbg},
+  frame=single,
+  rulecolor=\color{muted!40},
+  breaklines=true,
+  showstringspaces=false,
+  xleftmargin=6pt,
+  xrightmargin=6pt,
+  aboveskip=8pt,
+  belowskip=8pt
+}
+
+\begin{document}
+
+% ==============================================================================
+% PAGE i: TITLE PAGE (Unnumbered, CSUDH M.S. Computer Science Format)
+% ==============================================================================
+\pagenumbering{roman}
+\thispagestyle{empty}
+{\linespread{1.25}\selectfont
+\begin{center}
+  \vspace*{0.75in}
+  LEARNING WHEN TO ANSWER, RETRIEVE, OR REASON:\\[6pt]
+  A COST-AWARE, CONFIDENCE-CALIBRATED CONTROLLER FOR\\[6pt]
+  LLM QUESTION ANSWERING
+
+  \vspace{0.28in}
+  \rule{1.6in}{0.5pt}
+  \vspace{0.28in}
+
+  A Project\\[8pt]
+  Presented\\[8pt]
+  to the Faculty of\\[8pt]
+  California State University Dominguez Hills
+
+  \vspace{0.28in}
+  \rule{1.6in}{0.5pt}
+  \vspace{0.28in}
+
+  In Partial Fulfillment\\[8pt]
+  Of the Requirements for the Degree\\[8pt]
+  Master of Science\\[8pt]
+  in\\[8pt]
+  Computer Science
+
+  \vspace{0.28in}
+  \rule{1.6in}{0.5pt}
+  \vspace{0.28in}
+
+  by\\[8pt]
+  Vinit Pareshkumar Lad\\[8pt]
+  Fall 2026
+\end{center}
+}
+
+% ==============================================================================
+% PAGE ii: APPROVAL PAGE
+% ==============================================================================
+\clearpage
+\pagestyle{frontmatter}
+\setcounter{page}{2}
+\phantomsection
+\addcontentsline{toc}{section}{APPROVAL PAGE}
+
+\noindent
+\begin{tabularx}{\linewidth}{@{}l X@{}}
+  PROJECT: & LEARNING WHEN TO ANSWER, RETRIEVE, OR REASON: A COST-AWARE, CONFIDENCE-CALIBRATED CONTROLLER FOR LLM QUESTION ANSWERING \\[10pt]
+  AUTHOR: & VINIT PARESHKUMAR LAD \\
+\end{tabularx}
+
+\vspace{1.8in}
+
+\begin{flushright}
+  \begin{minipage}{2.8in}
+    \raggedright
+    APPROVED:\\[0.65in]
+    \rule{2.6in}{0.6pt}\\[4pt]
+    Dr.\ Ahmadnia\\
+    Project Committee Chair\\[0.55in]
+    \rule{2.6in}{0.6pt}\\[4pt]
+    {[Committee Member Name, Ph.D.]}\\
+    Committee Member\\[0.55in]
+    \rule{2.6in}{0.6pt}\\[4pt]
+    {[Committee Member Name, Ph.D.]}\\
+    Committee Member
+  \end{minipage}
+\end{flushright}
+
+% ==============================================================================
+% PAGE iii: ACKNOWLEDGEMENTS
+% ==============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{ACKNOWLEDGEMENTS}
+\begin{center}
+  ACKNOWLEDGEMENTS
+\end{center}
+\vspace{0.2in}
+
+I would like to thank California State University Dominguez Hills and all the supportive faculty and staff of the Department of Computer Science for providing the opportunity to complete my Master of Science degree in Computer Science, through which I have grown both academically and technically.
+
+I would like to express my sincere appreciation to Dr.\ Ahmadnia, my graduation project committee chair, for his rigorous methodological feedback, patient guidance, and detailed critiques across every stage of this research---especially his insistence on strict zero-leakage corpus construction, development-only parameter freezing, and objective empirical reporting. I would also like to thank my project committee members for their time, thoughtful evaluation, and support toward my academic completion.
+
+\vspace{0.45in}
+\begin{flushright}
+  Vinit Pareshkumar Lad\\[6pt]
+  Fall 2026
+\end{flushright}
+
+% ==============================================================================
+% PAGE iv: TABLE OF CONTENTS
+% ==============================================================================
+\clearpage
+{\linespread{1.15}\selectfont
+\tableofcontents
+}
+
+% ==============================================================================
+% LIST OF TABLES
+% ==============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{LIST OF TABLES}
+{\linespread{1.15}\selectfont
+\listoftables
+}
+
+% ==============================================================================
+% LIST OF FIGURES
+% ==============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{LIST OF FIGURES}
+{\linespread{1.15}\selectfont
+\listoffigures
+}
+
+% ==============================================================================
+% ABSTRACT (Own Page, Matching CSUDH Template)
+% ==============================================================================
+\clearpage
+\phantomsection
+\addcontentsline{toc}{section}{ABSTRACT}
+\begin{center}
+  ABSTRACT
+\end{center}
+\vspace{0.15in}
+
+Unconditional retrieval-augmented generation (RAG) invokes external search on every query regardless of whether a large language model (LLM) already knows the answer or whether the evidence corpus contains the target entity. This project designs, implements, and evaluates a cost-aware, confidence-calibrated controller for selective question answering using the open-weight \texttt{Qwen/Qwen2.5-3B-Instruct} model on incremental QANTA 2021 Quizbowl questions. Following four iterative engineering stages---which resolved a 0/10 Stage~2 baseline failure, eliminated corpus leakage by building a strictly training-only Wikipedia corpus (496 articles, 1,973 passages), and reached 994/1,000 (99.4\%) JSON schema validity---we fitted a logistic \texttt{StateCalibrator} and ridge-based \texttt{LearnedUtilityController} strictly on Stage~3 development trajectories ($n = 50$ questions, 100 states) and froze all parameters prior to a single-pass evaluation on an untouched 100-question holdout (60 untouched \texttt{train} + 40 untouched \texttt{dev} questions, 200 states, 400 nodes, 0 overlap with Stage~3).
+
+On the untouched holdout, the frozen calibrator reduced combined Expected Calibration Error (ECE) by 71.2\% ($0.5267 \rightarrow 0.1518$) and Brier score by 53.9\% ($0.4489 \rightarrow 0.2069$), while combined AUROC deteriorated ($0.7881 \rightarrow 0.6864$) and AURC increased ($0.5161 \rightarrow 0.5882$) due to post-retrieval distribution shift. At the pre-specified primary setting ($\lambda = 0.10$, $R_{\text{wrong}} = -1.0$), the frozen Learned Utility Controller ($U = -0.0381$, $U_{\text{sunk}} = -0.1270$; 42/200 = 21.0\% overall accuracy, 42/76 = 55.3\% selective accuracy at 76/200 = 38.0\% coverage and 124/200 = 62.0\% abstention, 62/200 = 31.0\% retrieval, 1,670.4 average tokens) underperformed the Fixed Confidence Threshold baseline ($U = -0.0250$, $U_{\text{sunk}} = -0.1140$; 65/200 = 32.5\% overall, 65/135 = 48.1\% selective at 135/200 = 67.5\% coverage, 889.8 average tokens), where the approved $\tau = 0.75$ and reported $\tau = 0.80$ thresholds produce identical outputs (0/200 states fall in $[0.75, 0.80)$). Nevertheless, the controller outperformed Always-Retrieve RAG ($U = -0.7644$, 48/200 = 24.0\% accuracy, 3,334.2 average tokens) by $+0.7263$ utility with 49.9\% fewer tokens, and led all deployable baselines in pre-specified sensitivity analyses at higher token penalties ($\lambda \ge 0.20$: $U = +0.1150$, 40/57 = 70.2\% selective at 57/200 = 28.5\% coverage) and higher error penalties ($R_{\text{wrong}} = -2.0, \lambda = 0.10$: $U = -0.0983$ vs.\ $-0.3750$ for Fixed Threshold, albeit at 183/200 = 91.5\% abstention). Ablation and error analyses trace these behaviors directly to corpus shift: top-3 BM25 alias coverage dropped from 73/100 (73.0\%) in Stage~3 development to 29/200 (14.5\%) on the training-only holdout, causing retrieval to introduce 31 errors while correcting only 8.
+
+% ==============================================================================
+% BODY MATTER (Arabic Page Numbers, Top-Right, New Topic on New Page)
+% ==============================================================================
+\clearpage
+\pagenumbering{arabic}
+\pagestyle{bodymatter}
+
+% ==================== SECTION 1: INTRODUCTION ====================
+\section{INTRODUCTION}
+
+Modern question-answering (QA) pipelines built on open-weight large language models (LLMs) face two compounding operational failure modes when deployed under realistic compute budgets. First, instruction-tuned LLMs exhibit severe verbalized overconfidence, frequently assigning confidence scores between $0.90$ and $1.00$ to incorrect predictions \cite{guo2017calibration}. Second, unconditional retrieval-augmented generation (Always-Retrieve RAG) pays a substantial token and latency tax on every query and actively degrades accuracy when the retrieval index lacks the target entity, injecting lexical distractors that override correct parametric knowledge.
+
+Selective prediction \cite{geifman2017selective} and cost-aware decision control offer a principled alternative. Rather than answering or retrieving blindly, an adaptive controller estimates calibrated correctness probabilities at each question state and chooses among three actions---\texttt{ANSWER}, \texttt{RETRIEVE}, and \texttt{ABSTAIN}---to maximize expected net utility after accounting for wrong-answer penalties and incremental token cost. To evaluate this framework rigorously on incremental Quizbowl questions from QANTA 2021 \cite{rodriguez2019quizbowl} without overfitting or data leakage, this project investigates five research questions:
+
+\begin{enumerate}
+  \item \textbf{RQ1 (Calibration Transfer):} Does a lightweight calibrator fitted strictly on Stage~3 development trajectories reduce calibration error (ECE, Brier) on an untouched 100-question holdout, and how does it affect discrimination and selective-risk ranking (AUROC, AURC)?
+  \item \textbf{RQ2 (Selective Accuracy vs.\ Coverage):} How do selective accuracy, coverage, and abstention trade off across uncertainty-aware policies on incremental 50\% and 100\% question prefixes?
+  \item \textbf{RQ3 (Primary Cost-Aware Utility):} At the pre-specified primary setting ($\lambda = 0.10$, $R_{\text{wrong}} = -1.0$), how does the frozen Learned Utility Controller compare against Direct LLM Answering, Root Answering, Always-Retrieve RAG, Fixed Confidence Threshold, Low-Confidence Triggered RAG, and an Oracle upper bound?
+  \item \textbf{RQ4 (Sensitivity Regimes):} How do policy rankings behave under pre-specified sensitivity sweeps over token cost weight $\lambda \in \{0.00, 0.05, 0.10, 0.20, 0.40, 0.80\}$ and high wrong-answer penalty $R_{\text{wrong}} = -2.0$?
+  \item \textbf{RQ5 (Ablations and Error Mechanisms):} Which controller feature groups help or hurt utility under corpus shift, and what concrete error mechanisms explain RAG degradation on a strictly training-only Wikipedia corpus?
+\end{enumerate}
+
+\textbf{Scope and Analytical Discipline.} All primary and sensitivity findings reported in this document come from a single-pass frozen evaluation on $n = 100$ untouched QANTA 2021 questions (200 states, 400 action nodes) using preserved outputs without post-hoc model reruns or threshold tuning. No formal statistical significance tests (such as bootstrap $p$-values or confidence intervals) were performed on the 200 states; accordingly, every percentage is paired with its exact count ($k/n$) and we refrain from unsupported generalization or statistical significance claims beyond this benchmark.
+
+% ==================== SECTION 2: RELATED WORK ====================
+\clearpage
+\section{RELATED WORK}
+
+\subsection{Retrieval-Augmented Generation and Distractor Sensitivity}
+
+Retrieval-augmented generation pairs a parametric language model with a non-parametric document index to ground factual claims in external text. While retrieval improves recall when the index contains the exact target document, prior studies show that irrelevant or lexically overlapping passages frequently distract small and mid-sized LLMs, causing them to abandon correct parametric answers in favor of salient entities mentioned in the retrieved context. Furthermore, unconditional retrieval multiplies prompt length---in our Stage~5 holdout, Always-Retrieve RAG consumed 3,334.2 total tokens per state compared to 444.8 tokens for single-call Direct LLM answering (a $7.5\times$ overhead). Adaptive retrieval methods seek to invoke search selectively only when internal uncertainty is high and expected evidence gain outweighs compute cost.
+
+\subsection{Confidence Calibration and Selective Prediction in LLMs}
+
+Calibration measures whether predicted probabilities reflect empirical correctness frequencies, typically quantified via Expected Calibration Error (ECE) and Brier score \cite{guo2017calibration}. Selective classification \cite{geifman2017selective} extends this view by allowing a model to abstain when uncertainty exceeds a risk threshold, evaluating performance via the Area Under the Risk-Coverage Curve (AURC) and AUROC. Crucially, probability calibration (ECE/Brier) and ranking discrimination (AUROC/AURC) can diverge under distribution shift: a post-hoc logistic calibrator can pull overconfident probabilities down toward true base rates while simultaneously distorting the relative ranking of states if input features shift across domains. Our Stage~5 holdout provides a clear empirical demonstration of this divergence between root and post-retrieval states.
+
+\subsection{Incremental Question Answering (QANTA Quizbowl)}
+
+Quizbowl questions from the QANTA 2021 benchmark \cite{rodriguez2019quizbowl} are structured as pyramidal clues: early sentences contain obscure references, while later sentences provide progressively more accessible giveaway clues. Evaluating each question at both 50\% (half-text) and 100\% (full-text) reveal fractions creates a natural testbed for selective answering, allowing us to observe whether a controller abstains on ambiguous early clues while answering confidently on complete questions.
+
+% ==================== SECTION 3: METHODOLOGY ====================
+\clearpage
+\section{METHODOLOGY}
+
+\subsection{Design Analysis and Iterative Engineering (Stages 1--4)}
+
+Rather than evaluating a single unverified pipeline, the project followed a disciplined six-stage progression. Stage~2 established a baseline with \texttt{Qwen/Qwen2.5-0.5B-Instruct} (\texttt{qa-v1} prompt, random-hash corpus) and uncovered five compounding failures: 0/10 accuracy on both 50\% and 100\% prefixes, 0/10 target titles in the corpus, 10/100 literal \texttt{"short answer"} prompt echoes, 24/100 Markdown code fences, and 80/80 verbalized confidence scores clustered in $[0.90, 1.00]$ despite 0\% accuracy.
+
+\begin{table}[!htbp]
+\centering
+\linespread{1.05}\selectfont
+\caption{System evolution from Stage~2 baseline failure through Stage~5 untouched holdout execution.}
+\label{tab:evolution}
+\begin{tabularx}{\linewidth}{l l l >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Stage} & \textbf{Model \& Prompt} & \textbf{Corpus} & \textbf{Key Verified Outcomes (Exact Counts)} \\
+\midrule
+Stage~2 & Qwen2.5-0.5B (\texttt{qa-v1}) & Random-hash & 0/10 (0\%) half \& 0/10 (0\%) full acc; 3/20 (15.0\%) top-3 alias hits; 10/100 placeholders; 80/80 conf $\in [0.90, 1.00]$. \\
+Stage~3 & Qwen2.5-3B (\texttt{qa-answer-v3}) & 499-art.\ dev-informed & 50 Qs (100 states): 38/100 (38.0\%) direct, 40/100 (40.0\%) root, 57/100 (57.0\%) ret; 73/100 (73.0\%) alias hits; 466/500 (93.2\%) valid JSON. \\
+Stage~4 & 0.5B vs.\ 3B (\texttt{qa-answer-v4}) & 496-art.\ train-only & 10 Qs paired: 100/100 (100\%) valid JSON on both; 0.5B 0/10 root (1/10 ret at 100\%); 3B 5/10 root (3/10 ret at 100\%); 4/20 (20.0\%) alias hits. \\
+Stage~5 & Qwen2.5-3B (\texttt{qa-answer-v4}) & 496-art.\ train-only & 100 untouched Qs (200 states): 994/1,000 (99.4\%) valid JSON; 71/200 (35.5\%) direct/root; 48/200 (24.0\%) ret; 29/200 (14.5\%) alias hits. \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+Stage~3 upgraded the backbone to \texttt{Qwen/Qwen2.5-3B-Instruct} \cite{qwen25} with structured prompt \texttt{qa-answer-v3} on 50 pilot questions (100 states), lifting full-text root accuracy to 29/50 (58.0\%) and retrieved accuracy to 38/50 (76.0\%). Following Dr.\ Ahmadnia's Stage~3 review, Stage~4 eliminated corpus leakage by rewriting \texttt{scripts/build\_wikipedia\_corpus.py} to select the top-500 frequency-ranked Wikipedia entities strictly from \texttt{qanta.train.2021.12.20.json} (496 non-missing articles, 1,973 passages up to 150 words each, \texttt{pilot\_or\_dev\_files\_consulted = False}), introduced \texttt{qa-answer-v4} (achieving 100/100 = 100\% valid JSON on both 0.5B and 3B), and verified via paired 10-question diagnostics that \texttt{Qwen2.5-3B-Instruct} fits within 6.28~GiB allocated / 7.61~GiB reserved VRAM on a free Colab Tesla T4 GPU.
+
+\subsection{Proposed Cost-Aware Calibrated Controller Architecture}
+
+At each question state $s_{\text{root}}$ (prefix $f \in \{0.5, 1.0\}$), the pipeline collects two root LLM samples to compute verbalized confidence and self-consistency agreement, then invokes the frozen Stage~3 \texttt{StateCalibrator} and \texttt{LearnedUtilityController} to evaluate \texttt{ANSWER}, \texttt{RETRIEVE}, and \texttt{ABSTAIN}. If \texttt{RETRIEVE} wins, the system fetches top-3 BM25 Wikipedia passages, runs post-retrieval generation, and applies a second-stage post-RAG gate (\texttt{RETRIEVE$\rightarrow$ANSWER} vs.\ \texttt{RETRIEVE$\rightarrow$ABSTAIN}), as illustrated in Figure~\ref{fig:arch}.
+
+\begin{figure}[!htbp]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  node distance=1.0cm and 1.0cm,
+  box/.style={rectangle, rounded corners=4pt, draw=primary, fill=softbg, thick, minimum width=2.6cm, minimum height=0.95cm, align=center, font=\footnotesize\bfseries},
+  act/.style={rectangle, rounded corners=4pt, draw=accent, fill=accent!12, thick, minimum width=2.2cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+  warn/.style={rectangle, rounded corners=4pt, draw=accent2, fill=accent2!12, thick, minimum width=2.4cm, minimum height=0.8cm, align=center, font=\footnotesize\bfseries},
+  arr/.style={-{Stealth[length=2.2mm]}, thick, color=primary}
+]
+  \node[box] (q) {QANTA Prefix\\($f \in \{50\%, 100\%\}$)};
+  \node[box, right=of q] (root) {Root Sampling\\(2 calls, Qwen-3B)};
+  \node[box, right=of root] (cal) {Frozen Stage 3\\Calibrator \& Ridge};
+  \node[act, above right=0.55cm and 1.15cm of cal] (ans) {ANSWER\\$U_{\text{ans}}(s)$};
+  \node[warn, right=1.15cm of cal] (ret) {RETRIEVE (BM25)\\$U_{\text{ret}}(s, \lambda)$};
+  \node[box, below right=0.55cm and 1.15cm of cal] (abs) {ABSTAIN\\$U_{\text{abs}} = 0$};
+  \node[act, right=1.0cm of ret] (post) {Post-RAG Gate\\Ans / Abstain};
+
+  \draw[arr] (q) -- (root);
+  \draw[arr] (root) -- (cal);
+  \draw[arr] (cal) |- (ans);
+  \draw[arr] (cal) -- (ret);
+  \draw[arr] (cal) |- (abs);
+  \draw[arr] (ret) -- (post);
+\end{tikzpicture}}
+\caption{Two-stage cost-aware controller architecture. Root signals (calibrated probability, self-consistency, prefix progress, and BM25 lexical scores) feed the frozen Stage~3 utility predictor.}
+\label{fig:arch}
+\end{figure}
+
+Given correctness outcome $y \in \{0, 1\}$, answered indicator $a_{\text{ans}} \in \{0, 1\}$, incremental compute cost $C(\Delta u)$ (normalized per 1,000 additional tokens and retrieval call overhead in \texttt{CostModel}), and token cost weight $\lambda \ge 0$, realized net utility is defined as:
+\begin{equation}
+  U(y, a_{\text{ans}}, \Delta u; \lambda, R_{\text{wrong}}) =
+  \begin{cases}
+    +1.0 - \lambda \cdot C(\Delta u) & \text{if } a_{\text{ans}} = 1 \text{ and } y = 1, \\
+    R_{\text{wrong}} - \lambda \cdot C(\Delta u) & \text{if } a_{\text{ans}} = 1 \text{ and } y = 0, \\
+    0.0 - \lambda \cdot C(\Delta u) & \text{if } a_{\text{ans}} = 0 \text{ (abstention)}.
+  \end{cases}
+  \label{eq:utility}
+\end{equation}
+We also report total utility including sunk root-sampling cost, $U_{\text{sunk}}$, where $\Delta u$ is replaced by total cumulative usage $u_{\text{total}} = u_{\text{root}} + \Delta u$.
+
+\subsection{Stage 5 Holdout Protocol, Split Composition, and Threshold Governance}
+
+All parameters were fitted exclusively on Stage~3 development trajectories ($n = 50$ questions, 100 pairs) and frozen before Stage~5 inference began. The untouched 100-question Stage~5 holdout consists of \textbf{60 untouched \texttt{train} questions} and \textbf{40 untouched \texttt{dev} questions} from QANTA 2021 (200 states, 400 nodes), with a hard code assertion verifying \textbf{0/100 question ID overlap} with Stage~3 \texttt{pilot50}. Because QANTA \texttt{dev} is limited in size and partially consumed by Stage~3, combining untouched \texttt{train} and \texttt{dev} questions was required to reach $n = 100$; this mixed split composition is documented explicitly as a methodological constraint.
+
+\textbf{Resolution of the $\tau = 0.75$ vs.\ $\tau = 0.80$ Threshold Discrepancy.} During Stage~5 review, Dr.\ Ahmadnia highlighted a discrepancy between the approved Fixed Confidence Threshold of $\tau = 0.75$ and the reported value of $\tau = 0.80$. Auditing the repository confirmed that \texttt{src/adaptive\_qa/config.py} (line~29) specified the grid \texttt{[0.5, 0.6, 0.7, 0.8, 0.9, 0.95]} and \texttt{src/adaptive\_qa/pilot.py} (line~328) hardcoded \texttt{raw\_p >= 0.80}, which carried into the Stage~5 single-pass evaluation script. Evaluating the approved $\tau = 0.75$ directly on the preserved raw Stage~5 outputs (\texttt{stage5\_action\_nodes.jsonl}) with zero reruns and zero tuning confirmed that exactly \textbf{0/200 holdout states} have a raw confidence proxy in $[0.75, 0.80)$. Consequently, approved $\tau = 0.75$ and reported $\tau = 0.80$ yield \textbf{identical decisions and metrics} across all 200 states: 65/200 (32.5\%) overall accuracy, 65/135 (48.1\%) selective accuracy, 135/200 (67.5\%) coverage, 65/200 (32.5\%) abstention, 0/200 (0.0\%) retrieval, 889.8 average tokens, $U = -0.0250$ ($U_{\text{sunk}} = -0.1140$) at $R_{\text{wrong}} = -1.0$, and $U = -0.3750$ ($U_{\text{sunk}} = -0.4640$) at $R_{\text{wrong}} = -2.0$. All tables below report the approved $\tau = 0.75$ threshold.
+
+% ==================== SECTION 4: IMPLEMENTATION AND RESULTS ====================
+\clearpage
+\section{IMPLEMENTATION AND RESULTS}
+
+\subsection{Model Pinning, Corpus Construction, and Colab Execution}
+
+Live Stage~5 inference ran on a Google Colab Tesla T4 GPU (14.56~GiB VRAM) using pinned \texttt{Qwen/Qwen2.5-3B-Instruct} (revision \texttt{aa8e72537993ba99e69dfaafa59ed015b17504d1}), prompt \texttt{qa-answer-v4}, and the frozen training-only Wikipedia corpus (SHA-256 checksum \texttt{7e7d7b46...06901f9}). Across the 100 untouched holdout questions (200 states), the pipeline executed 1,000 LLM calls and 200 BM25 retrievals in 849.57~s (14.16~min), consuming 746,098 input tokens and 9,701 output tokens with 994/1,000 (99.4\%) valid JSON parses (6 invalid parses; 21 placeholder flags) and 30/30 passing automated unit tests.
+
+\subsection{RQ1: Calibration Transfer (ECE/Brier Gains vs.\ AUROC/AURC Trade-Off)}
+
+Table~\ref{tab:calibration} and Figure~\ref{fig:calibration} report frozen calibration transfer from Stage~3 development to the untouched Stage~5 holdout with zero holdout fitting.
+
+\begin{table}[!htbp]
+\centering
+\linespread{1.05}\selectfont
+\caption{Frozen Stage~3 $\rightarrow$ Single-Pass Stage~5 Holdout calibration metrics (0 holdout fitting). Lower is better for ECE, Brier, and AURC; higher is better for AUROC.}
+\label{tab:calibration}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r r}
+\toprule
+& \multicolumn{2}{c}{\textbf{ECE} ($\downarrow$)} & \multicolumn{2}{c}{\textbf{Brier} ($\downarrow$)} & \multicolumn{2}{c}{\textbf{AUROC} ($\uparrow$)} & \multicolumn{2}{c}{\textbf{AURC} ($\downarrow$)} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
+\textbf{Node Subset} & \textbf{Raw} & \textbf{Cal.} & \textbf{Raw} & \textbf{Cal.} & \textbf{Raw} & \textbf{Cal.} & \textbf{Raw} & \textbf{Cal.} \\
+\midrule
+Root States ($n=200$) & 0.4471 & 0.0700 & 0.3761 & 0.1727 & 0.8009 & 0.7966 & 0.4367 & 0.4306 \\
+Post-Retrieval ($n=200$) & 0.6062 & 0.2459 & 0.5218 & 0.2412 & 0.7958 & 0.6250 & 0.5911 & 0.7069 \\
+\textbf{Combined All ($n=400$)} & \textbf{0.5267} & \textbf{0.1518} & \textbf{0.4489} & \textbf{0.2069} & \textbf{0.7881} & \textbf{0.6864} & \textbf{0.5161} & \textbf{0.5882} \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  ybar=4pt,
+  bar width=14pt,
+  width=0.90\linewidth,
+  height=5.2cm,
+  ymin=0, ymax=0.90,
+  ylabel={Metric Value},
+  symbolic x coords={Root ECE, Root AUROC, Post-RAG ECE, Post-RAG AUROC, Combined ECE, Combined AUROC},
+  xtick=data,
+  xticklabel style={font=\scriptsize, rotate=12, anchor=east},
+  legend style={at={(0.5,1.04)}, anchor=south, legend columns=2, font=\footnotesize, draw=none},
+  ymajorgrids=true,
+  grid style={dashed, muted!30},
+  nodes near coords,
+  nodes near coords style={font=\tiny, /pgf/number format/fixed, /pgf/number format/precision=2},
+]
+  \addplot[fill=primary!75, draw=primary] coordinates {
+    (Root ECE, 0.4471) (Root AUROC, 0.8009) (Post-RAG ECE, 0.6062)
+    (Post-RAG AUROC, 0.7958) (Combined ECE, 0.5267) (Combined AUROC, 0.7881)
+  };
+  \addplot[fill=accent, draw=accent!80!black] coordinates {
+    (Root ECE, 0.0700) (Root AUROC, 0.7966) (Post-RAG ECE, 0.2459)
+    (Post-RAG AUROC, 0.6250) (Combined ECE, 0.1518) (Combined AUROC, 0.6864)
+  };
+  \legend{Raw Verbalized Proxy, Frozen Stage 3 Calibrated}
+\end{axis}
+\end{tikzpicture}
+\caption{Divergence between probability calibration (ECE, lower is better) and discrimination ranking (AUROC, higher is better) across root, post-retrieval, and combined holdout nodes.}
+\label{fig:calibration}
+\end{figure}
+
+These numbers highlight a clear trade-off between probability accuracy and ranking order. On the 200 root states, frozen calibration slashed ECE by 84.3\% ($0.4471 \rightarrow 0.0700$) and Brier by 54.1\% ($0.3761 \rightarrow 0.1727$) while preserving AUROC ($0.8009 \rightarrow 0.7966$) and slightly improving AURC ($0.4367 \rightarrow 0.4306$). On the 200 post-retrieval states, however, although calibration still reduced overconfidence (ECE $0.6062 \rightarrow 0.2459$; Brier $0.5218 \rightarrow 0.2412$), \textbf{AUROC fell by $-0.1708$} ($0.7958 \rightarrow 0.6250$) and \textbf{AURC worsened by $+0.1158$} ($0.5911 \rightarrow 0.7069$). Because the post-retrieval calibrator was fitted on Stage~3 (where BM25 evidence was relevant 73.0\% of the time), its learned weights on BM25 score and evidence support mis-ranked Stage~5 post-RAG states (where 85.5\% of retrievals missed the target alias), driving the combined AUROC drop ($0.7881 \rightarrow 0.6864$) and combined AURC increase ($0.5161 \rightarrow 0.5882$).
+
+\subsection{RQ2 \& RQ3: Primary Policy Comparison ($\lambda = 0.10, R_{\text{wrong}} = -1.0$)}
+
+Table~\ref{tab:primary} presents the single-pass frozen evaluation of all seven policies at the pre-specified primary setting, pairing every percentage with exact counts ($k/n$).
+
+\begin{table}[!htbp]
+\centering
+\linespread{1.05}\selectfont
+\caption{Primary Stage~5 holdout policy comparison ($\lambda = 0.10$, $R_{\text{wrong}} = -1.0$, $n = 200$ states). Selective accuracy is always paired with coverage and abstention counts.}
+\label{tab:primary}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Policy} & \textbf{Overall Acc} & \textbf{Selective Acc} & \textbf{Cov / Abstain} & \textbf{Ret Rate} & \textbf{Avg Tok} & \textbf{Mean $U$} & \textbf{$U_{\text{sunk}}$} \\
+\midrule
+1.\ Direct LLM Answering & 71/200 (35.5\%) & 71/200 (35.5\%) & 200 / 0 (100\% / 0\%) & 0/200 (0.0\%) & 444.8 & $-0.2900$ & $-0.3345$ \\
+2.\ Root Answering (No Ret) & 71/200 (35.5\%) & 71/200 (35.5\%) & 200 / 0 (100\% / 0\%) & 0/200 (0.0\%) & 889.8 & $-0.2900$ & $-0.3790$ \\
+3.\ Always-Retrieve RAG & 48/200 (24.0\%) & 48/200 (24.0\%) & 200 / 0 (100\% / 0\%) & 200/200 (100\%) & 3,334.2 & $-0.7644$ & $-0.8534$ \\
+\textbf{4.\ Fixed Threshold ($\tau=0.75^{\dagger}$)} & \textbf{65/200 (32.5\%)} & \textbf{65/135 (48.1\%)} & \textbf{135 / 65 (67.5\% / 32.5\%)} & \textbf{0/200 (0.0\%)} & \textbf{889.8} & \textbf{$-0.0250$} & \textbf{$-0.1140$} \\
+5.\ Low-Conf Triggered RAG & 59/200 (29.5\%) & 59/200 (29.5\%) & 200 / 0 (100\% / 0\%) & 126/200 (63.0\%) & 2,395.2 & $-0.5605$ & $-0.6495$ \\
+6.\ Learned Controller (Frozen) & 42/200 (21.0\%) & 42/76 (55.3\%) & 76 / 124 (38.0\% / 62.0\%) & 62/200 (31.0\%) & 1,670.4 & $-0.0381$ & $-0.1270$ \\
+\midrule
+7.\ Oracle Upper Bound & 79/200 (39.5\%) & 79/79 (100.0\%) & 79 / 121 (39.5\% / 60.5\%) & 8/200 (4.0\%) & 987.4 & $+0.3852$ & $+0.2963$ \\
+\bottomrule
+\end{tabular}}
+\vspace{2pt}
+{\footnotesize $^{\dagger}$Approved $\tau = 0.75$ and reported $\tau = 0.80$ yield identical outputs (0/200 states in $[0.75, 0.80)$).}
+\end{table}
+
+In the primary setting, the proposed Learned Utility Controller ($U = -0.0381$, $U_{\text{sunk}} = -0.1270$) \textbf{underperforms} the Fixed Confidence Threshold baseline ($U = -0.0250$, $U_{\text{sunk}} = -0.1140$) by $0.0131$ utility. Fixed Threshold never retrieves (0/200 = 0.0\%, 889.8 average tokens, 2.00 LLM calls, 1.171~s latency), whereas the frozen controller---retaining Stage~3 retrieval optimism---retrieved on 62/200 (31.0\%) holdout states, spending 1,670.4 average tokens (2.62 LLM calls, 1.720~s latency) on a corpus where retrieval usually degraded accuracy. While the Learned Controller achieved the highest deployable selective accuracy at 42/76 (55.3\%) vs.\ 65/135 (48.1\%) for Fixed Threshold, it did so by abstaining on 124/200 (62.0\%) states (38.0\% coverage vs.\ 67.5\%), lowering overall accuracy to 42/200 (21.0\%) vs.\ 65/200 (32.5\%) for Fixed Threshold and 71/200 (35.5\%) for Direct LLM. Conversely, against Always-Retrieve RAG ($U = -0.7644$, 48/200 = 24.0\%, 3,334.2 tokens), the Learned Controller gained $+0.7263$ utility while cutting total tokens by 49.9\%, and outperformed Low-Confidence Triggered RAG ($U = -0.5605$, 2,395.2 tokens) by $+0.5224$ utility.
+
+\subsection{RQ4: Pre-Specified Sensitivity Analyses ($\lambda$ Sweep and $R_{\text{wrong}} = -2.0$)}
+
+Alternative cost weights $\lambda \in \{0.00, 0.05, 0.20, 0.40, 0.80\}$ and $R_{\text{wrong}} = -2.0$ are reported strictly as pre-specified sensitivity analyses rather than primary selection criteria. As shown in Figure~\ref{fig:sweep}, when $\lambda \ge 0.20$ under $R_{\text{wrong}} = -1.0$, the frozen Learned Controller automatically suppresses retrieval to 0/200 (0.0\%, 889.8 tokens), achieving positive net utility $U = +0.1150$ with 40/57 (70.2\%) selective accuracy at 57/200 (28.5\%) coverage (143/200 = 71.5\% abstention), overtaking Fixed Threshold ($U = -0.0250$).
+
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+  width=0.90\linewidth,
+  height=5.2cm,
+  xlabel={Token Cost Weight $\lambda$},
+  ylabel={Mean Net Utility $U$ ($R_{\text{wrong}} = -1.0$)},
+  symbolic x coords={0.00, 0.05, 0.10, 0.20, 0.40, 0.80},
+  xtick=data,
+  ymin=-2.65, ymax=0.55,
+  ymajorgrids=true,
+  grid style={dashed, muted!30},
+  legend style={at={(0.5,-0.24)}, anchor=north, legend columns=3, font=\footnotesize, draw=none},
+]
+  \addplot[color=accent, dashed, thick, mark=o] coordinates {(0.00,0.3950)(0.05,0.3901)(0.10,0.3852)(0.20,0.3755)(0.40,0.3562)(0.80,0.3550)};
+  \addplot[color=accent2, very thick, mark=square*] coordinates {(0.00,-0.1550)(0.05,-0.0467)(0.10,-0.0381)(0.20,0.1150)(0.40,0.1150)(0.80,0.1150)};
+  \addplot[color=blue!70!black, thick, mark=triangle*] coordinates {(0.00,-0.0250)(0.05,-0.0250)(0.10,-0.0250)(0.20,-0.0250)(0.40,-0.0250)(0.80,-0.0250)};
+  \addplot[color=muted, thick, mark=diamond*] coordinates {(0.00,-0.2900)(0.05,-0.2900)(0.10,-0.2900)(0.20,-0.2900)(0.40,-0.2900)(0.80,-0.2900)};
+  \addplot[color=red!75!black, thick, mark=x] coordinates {(0.00,-0.5200)(0.05,-0.6422)(0.10,-0.7644)(0.20,-1.0089)(0.40,-1.4978)(0.80,-2.4755)};
+  \legend{Oracle Bound, Learned Controller, Fixed ($\tau=0.75$), Direct LLM, Always-RAG}
+\end{axis}
+\end{tikzpicture}
+\caption{Sensitivity sweep of mean net utility $U$ across $\lambda \in [0.00, 0.80]$ ($R_{\text{wrong}} = -1.0$, $n = 200$ holdout states).}
+\label{fig:sweep}
+\end{figure}
+
+Table~\ref{tab:sens_r2} reports the high-penalty sensitivity regime ($R_{\text{wrong}} = -2.0$, $\lambda = 0.10$). Here, the Learned Controller achieves the highest deployable utility ($U = -0.0983$, $U_{\text{sunk}} = -0.1872$) versus $-0.3750$ for Fixed Threshold and $-1.5244$ for Always-Retrieve RAG, but does so by abstaining on 183/200 (91.5\%) states (answering only 17/200 = 8.5\% with 10/17 = 58.8\% selective accuracy and 10/200 = 5.0\% overall accuracy).
+
+\begin{table}[!htbp]
+\centering
+\linespread{1.05}\selectfont
+\caption{Sensitivity evaluation under high wrong-answer penalty ($R_{\text{wrong}} = -2.0$, $\lambda = 0.10$, $n = 200$ states).}
+\label{tab:sens_r2}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r}
+\toprule
+\textbf{Policy} & \textbf{Overall Acc} & \textbf{Selective Acc} & \textbf{Cov / Abstain} & \textbf{Ret Rate} & \textbf{Avg Tok} & \textbf{Mean $U$} & \textbf{$U_{\text{sunk}}$} \\
+\midrule
+1.\ Direct LLM Answering & 71/200 (35.5\%) & 71/200 (35.5\%) & 200 / 0 (100\% / 0\%) & 0/200 (0.0\%) & 444.8 & $-0.9350$ & $-0.9795$ \\
+2.\ Root Answering (No Ret) & 71/200 (35.5\%) & 71/200 (35.5\%) & 200 / 0 (100\% / 0\%) & 0/200 (0.0\%) & 889.8 & $-0.9350$ & $-1.0240$ \\
+3.\ Always-Retrieve RAG & 48/200 (24.0\%) & 48/200 (24.0\%) & 200 / 0 (100\% / 0\%) & 200/200 (100\%) & 3,334.2 & $-1.5244$ & $-1.6134$ \\
+4.\ Fixed Threshold ($\tau=0.75$) & 65/200 (32.5\%) & 65/135 (48.1\%) & 135 / 65 (67.5\% / 32.5\%) & 0/200 (0.0\%) & 889.8 & $-0.3750$ & $-0.4640$ \\
+5.\ Low-Conf Triggered RAG & 59/200 (29.5\%) & 59/200 (29.5\%) & 200 / 0 (100\% / 0\%) & 126/200 (63.0\%) & 2,395.2 & $-1.2655$ & $-1.3545$ \\
+\textbf{6.\ Learned Controller (Frozen)} & \textbf{10/200 (5.0\%)} & \textbf{10/17 (58.8\%)} & \textbf{17 / 183 (8.5\% / 91.5\%)} & \textbf{62/200 (31.0\%)} & \textbf{1,672.3} & \textbf{$-0.0983$} & \textbf{$-0.1872$} \\
+\midrule
+7.\ Oracle Upper Bound & 79/200 (39.5\%) & 79/79 (100.0\%) & 79 / 121 (39.5\% / 60.5\%) & 8/200 (4.0\%) & 987.4 & $+0.3852$ & $+0.2963$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\subsection{RQ5: Feature Ablations, Corpus Shift, and Error Analysis}
+
+Table~\ref{tab:ablations} presents leave-one-group-out ablations fitted strictly on Stage~3 and evaluated once on Stage~5. Removing \textbf{Confidence Calibration} caused the largest primary utility drop ($\Delta U = -0.1232$, to $-0.1613$) as raw overconfidence pushed coverage to 159/200 (79.5\%) and cut selective accuracy to 66/159 (41.5\%). Removing \textbf{Question Progress} also degraded utility ($\Delta U = -0.0422$, to $-0.0803$) by raising retrieval to 75/200 (37.5\%). Under $R_{\text{wrong}} = -2.0$, removing \textbf{Evidence / BM25 Support} caused the steepest degradation ($\Delta U = -0.0990$, to $-0.1973$, retrieval 89/200 = 44.5\%).
+
+\begin{table}[!htbp]
+\centering
+\linespread{1.05}\selectfont
+\caption{Feature ablation study on the untouched Stage~5 holdout ($\lambda = 0.10$, $n = 200$ states) under primary ($R_{\text{wrong}} = -1.0$) and sensitivity ($R_{\text{wrong}} = -2.0$) penalties.}
+\label{tab:ablations}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l r r r r r r r}
+\toprule
+& \multicolumn{5}{c}{\textbf{Primary ($R_{\text{wrong}} = -1.0, \lambda = 0.10$)}} & \multicolumn{2}{c}{\textbf{Sens.\ ($R_{\text{wrong}} = -2.0$)}} \\
+\cmidrule(lr){2-6}\cmidrule(lr){7-8}
+\textbf{Controller Variant} & \textbf{Overall} & \textbf{Selective (Cov)} & \textbf{Ret Rate} & \textbf{Mean $U$} & \textbf{$\Delta U$} & \textbf{Mean $U$} & \textbf{$\Delta U$} \\
+\midrule
+Full Learned Controller & 42/200 (21.0\%) & 42/76 (55.3\% @ 38.0\%) & 62/200 (31.0\%) & $-0.0381$ & $0.0000$ & $-0.0983$ & $0.0000$ \\
+w/o Confidence Calibration & 66/200 (33.0\%) & 66/159 (41.5\% @ 79.5\%) & 21/200 (10.5\%) & $-0.1613$ & $-0.1232$ & $-0.1488$ & $-0.0505$ \\
+w/o Question Progress & 43/200 (21.5\%) & 43/83 (51.8\% @ 41.5\%) & 75/200 (37.5\%) & $-0.0803$ & $-0.0422$ & $-0.1224$ & $-0.0241$ \\
+w/o Evidence / BM25 Support & 48/200 (24.0\%) & 48/89 (53.9\% @ 44.5\%) & 48/200 (24.0\%) & $-0.0249$ & $+0.0132$ & $-0.1973$ & $-0.0990$ \\
+w/o Self-Consistency & 43/200 (21.5\%) & 43/71 (60.6\% @ 35.5\%) & 38/200 (19.0\%) & $+0.0272$ & $+0.0653$ & $-0.0791$ & $+0.0192$ \\
+w/o Cost Weighting & 40/200 (20.0\%) & 40/58 (69.0\% @ 29.0\%) & 1/200 (0.5\%) & $+0.1088$ & $+0.1469$ & $-0.0061$ & $+0.0922$ \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\textbf{Why Three Ablations Improved Primary Utility.} Removing \textbf{Cost Weighting} ($+0.1469\;\Delta U$, to $+0.1088$), \textbf{Self-Consistency} ($+0.0653\;\Delta U$, to $+0.0272$), and \textbf{Evidence / BM25 Support} ($+0.0132\;\Delta U$, to $-0.0249$) all increased primary utility because each reduced the retrieval rate (from 62/200 down to 1/200, 38/200, and 48/200, respectively). On the strictly training-only holdout corpus, top-3 BM25 alias coverage fell from 73/100 (73.0\%) in Stage~3 to \textbf{29/200 (14.5\%)}, causing retrieval to introduce \textbf{31 new errors} (14 at 50\% prefix, 17 at 100\% prefix) while correcting only \textbf{8 answers} (3 at 50\%, 5 at 100\%). Because retrieval had negative net value on Stage~5, any ablation whose refitted Stage~3 ridge intercept happened to suppress \texttt{RETRIEVE} accidentally boosted holdout utility. Additionally, root samples exhibited stable-but-wrong consensus in 49/100 (49.0\%) half-text states and 22/100 (22.0\%) full-text states (71/200 total).
+
+\subsection{Live Interactive Defense Simulator}
+
+To support transparent committee inspection, we built a self-contained browser-based simulator (\texttt{adaptive\_qa\_live\_demo.html}) embedding all 200 real untouched Stage~5 holdout states and exact frozen Stage~3 controller equations. Evaluators can drag $\lambda \in [0.00, 0.80]$, toggle $R_{\text{wrong}} \in \{-1.0, -2.0\}$, filter by prefix or failure mode (e.g., the 31 RAG Distraction cases), inspect top-3 BM25 passages, and watch the 7-policy leaderboard recompute live.
+
+% ==================== SECTION 5: CONTRIBUTION ====================
+\clearpage
+\section{CONTRIBUTION}
+
+This project delivers four grounded engineering and empirical contributions:
+
+\begin{enumerate}
+  \item \textbf{Leakage-Free Open-Weight QA Pipeline:} Built a reproducible, modular Python codebase (\url{https://github.com/vinitlad11/590_Final_Project}, 30/30 passing unit tests) that resolves Stage~2's 0/10 baseline failure and achieves 994/1,000 (99.4\%) valid JSON outputs on a free Colab Tesla T4 GPU with a strictly training-only 496-article Wikipedia index.
+  \item \textbf{Frozen Calibration Transfer Analysis:} Demonstrated empirically that a lightweight logistic calibrator fitted on 50 development questions cuts untouched holdout ECE by 71.2\% ($0.5267 \rightarrow 0.1518$) and Brier by 53.9\% ($0.4489 \rightarrow 0.2069$), while documenting the exact post-retrieval AUROC/AURC degradation mechanism under corpus shift.
+  \item \textbf{Objective Cost-Aware Policy Evaluation:} Evaluated seven QA policies under a strict zero-leakage single-pass holdout protocol, reconciling the $\tau = 0.75$ vs.\ $\tau = 0.80$ threshold audit, quantifying primary-setting trade-offs honestly, and demonstrating adaptive retrieval shutoff at $\lambda \ge 0.20$ and high-risk protection at $R_{\text{wrong}} = -2.0$.
+  \item \textbf{Interactive 200-State Defense Simulator:} Created a zero-backend HTML5 simulator reproducing every frozen Python policy metric to four decimal places for live inspection of individual QANTA questions, BM25 evidence, and utility trade-offs.
+\end{enumerate}
+
+% ==================== SECTION 6: CONCLUSION AND FUTURE WORK ====================
+\clearpage
+\section{CONCLUSION AND FUTURE WORK}
+
+This project evaluated whether a cost-aware, confidence-calibrated controller trained strictly on development trajectories can outperform static answering and retrieval heuristics on untouched incremental QA data. Our frozen single-pass holdout study yields a nuanced, empirically grounded conclusion: calibration reliably suppresses LLM overconfidence (cutting ECE by 71.2\% and Brier by 53.9\%) and utility control avoids the severe accuracy and token penalties of unconditional RAG ($+0.7263$ utility gain with 49.9\% fewer tokens at $\lambda = 0.10$). At the same time, the frozen Learned Utility Controller underperformed the simpler Fixed Confidence Threshold ($\tau = 0.75$) by $0.0131$ utility in the primary setting because Stage~3 retrieval optimism persisted across a sharp drop in corpus coverage (73.0\% to 14.5\% top-3 alias hits), while sensitivity-regime leads relied on high abstention rates (62.0\% to 91.5\%).
+
+\textbf{Limitations.} Four concrete limitations bound these findings: (1)~limited 496-article training-only corpus coverage (29/200 = 14.5\% alias hits); (2)~mixed QANTA split composition (60 untouched \texttt{train} + 40 untouched \texttt{dev}) rather than a pure external test set; (3)~high abstention rates required to achieve high selective accuracy or positive utility; and (4)~absence of formal statistical significance testing on $n = 200$ states.
+
+\textbf{Future Work.} Three direct extensions follow from our error analysis: (a)~integrating an explicit \emph{corpus-coverage / out-of-index detector} using calibrated BM25 score distributions or dense passage similarity so the controller abstains from retrieval when the target entity is absent; (b)~scaling the strictly training-only index to full Wikipedia with hybrid dense+sparse retrieval; and (c)~applying shift-aware post-retrieval recalibration so AUROC and AURC remain stable across changing retrieval quality.
+
+% ==================== SECTION 7: REFERENCES ====================
+\clearpage
+\section{REFERENCES}
+
+{\linespread{1.15}\selectfont
+\begin{thebibliography}{9}
+
+\bibitem{guo2017calibration}
+C.~Guo, G.~Pleiss, Y.~Sun, and K.~Q.~Weinberger. (2017). On Calibration of Modern Neural Networks. In \emph{Proceedings of the 34th International Conference on Machine Learning (ICML)}, pp.~1321--1330.
+
+\bibitem{geifman2017selective}
+Y.~Geifman and R.~El-Yaniv. (2017). Selective Classification for Deep Neural Networks. In \emph{Advances in Neural Information Processing Systems (NeurIPS)}, Vol.~30.
+
+\bibitem{rodriguez2019quizbowl}
+P.~Rodriguez, S.~Feng, M.~Iyyer, H.~He, and J.~Boyd-Graber. (2019). Quizbowl: The Case for Incremental Question Answering. \emph{arXiv preprint arXiv:1904.04792}. (QANTA 2021 dataset release).
+
+\bibitem{qwen25}
+Qwen Team. (2024). Qwen2.5 Technical Report. \emph{arXiv preprint arXiv:2412.15115}. Model checkpoints: \texttt{Qwen/Qwen2.5-3B-Instruct} and \texttt{Qwen/Qwen2.5-0.5B-Instruct}.
+
+\bibitem{lad2026repo}
+V.~P.~Lad. (2026). Learning When to Answer, Retrieve, or Reason: CS 590 Final Project Repository and Frozen Stage~3--5 Evaluation Package. California State University, Dominguez Hills. \url{https://github.com/vinitlad11/590_Final_Project}.
+
+\end{thebibliography}
+}
+
+% ==================== SECTION 8: APPENDIX ====================
+\clearpage
+\section{APPENDIX}
+
+\subsection{Frozen Reproducibility Package and Commands}
+
+All frozen configurations, pinned model revisions, manifests, and raw outputs are preserved in \url{https://github.com/vinitlad11/590_Final_Project}:
+\begin{itemize}
+  \item \textbf{Pinned Models:} \texttt{Qwen/Qwen2.5-3B-Instruct} (\texttt{aa8e72537993ba99e69dfaafa59ed015b17504d1}) and \texttt{Qwen/Qwen2.5-0.5B-Instruct} (\texttt{7ae557604adf67be50417f59c2c2f167def9a775}).
+  \item \textbf{Frozen Training-Only Corpus:} \texttt{data/raw/evidence\_corpus\_qanta2021\_train\_top500.jsonl} (496 articles, 1,973 passages; SHA-256: \texttt{7e7d7b4642466531fe2129509b77fd23517b2cecbaa43f18dbc552a2e06901f9}).
+  \item \textbf{Frozen Config \& Preserved Outputs:} \texttt{configs/stage05\_holdout100.yaml}, frozen 100-question holdout manifest (0 overlap with Stage~3), \texttt{stage3\_action\_nodes.jsonl}, \texttt{stage5\_action\_nodes.jsonl}, \texttt{stage5\_direct\_predictions.jsonl}, and single-pass JSON/CSV reports.
+\end{itemize}
+
+\begin{lstlisting}[language=bash, caption={Automated test suite and single-pass frozen Stage~5 reproduction commands.}]
+# 1. Run automated unit test suite (30/30 tests passing)
+python scripts/run_tests.py
+
+# 2. Verify frozen holdout manifest preparation (zero leakage check)
+python scripts/run.py prepare --config configs/stage05_holdout100.yaml
+
+# 3. Reproduce all frozen Stage 3 -> Stage 5 calibration, policy, sweep, and ablation tables
+python run_frozen_stage5_holdout.py
+\end{lstlisting}
+
+\clearpage
+\subsection{Frozen Stage 5 Holdout Configuration (\texttt{stage05\_holdout100.yaml})}
+
+\begin{lstlisting}[caption={Frozen Stage~5 holdout experiment configuration.}]
+# Stage 5 Final Holdout Experiment: 100 untouched QANTA 2021 questions on strictly training-only corpus
+experiment_id: qanta2021_stage05_holdout100_qwen3b_v4
+seed: 42
+dataset:
+  name: QANTA_2021_12_20_STAGE5_HOLDOUT_100
+  path: data/processed/qanta2021_stage5/holdout100.jsonl
+  split_manifest: data/processed/qanta2021_stage5/holdout100_splits.json
+  limit_questions: null
+fractions:
+- 0.5
+- 1.0
+model:
+  backend: huggingface
+  name: Qwen/Qwen2.5-3B-Instruct
+  revision: aa8e72537993ba99e69dfaafa59ed015b17504d1
+  device: cuda
+  samples: 2
+  temperature: 0.2
+  sample_temperature: 0.7
+  max_input_tokens: 2048
+  max_output_tokens: 128
+  prompt_version: qa-answer-v4
+retrieval:
+  corpus: data/raw/evidence_corpus_qanta2021_train_top500.jsonl
+  top_k: 3
+  max_doc_words: 150
+controller:
+  actions:
+  - RETRIEVE
+  max_steps: 1
+evaluation:
+  include_wait: false
+reward:
+  correct: 1.0
+  incorrect: -2.0
+  abstain: 0.0
+cost:
+  dollars_weight: 0.0
+  input_usd_per_million: null
+  output_usd_per_million: null
+budget:
+  max_new_calls: 1000
+  estimated_input_tokens_per_call: 600
+cache_dir: data/cache_stage05_holdout100
+calibration:
+  enabled: false
+\end{lstlisting}
+
+\clearpage
+\subsection{Structured QA Prompt Template (\texttt{src/adaptive\_qa/llm/prompts.py})}
+
+\begin{lstlisting}[language=Python, caption={Core prompt construction for \texttt{qa-answer-v4} enforcing strict JSON output and preventing clue-echo placeholders.}]
+"""Versioned prompts. Neither gold answers nor unrevealed clues are accepted."""
+import json
+import re
+
+PROMPT_VERSION = "qa-v1"
+SUPPORTED_PROMPT_VERSIONS = {"qa-v1", "qa-answer-v2", "qa-answer-v3", "qa-answer-v4", "qa-calibrated-v3"}
+
+_TARGET_PATTERNS = (
+    r"(?:for\s+(?:10|ten)\s+points|ftp)\s*,?\s*(?:name|identify|give(?:\s+the\s+name\s+of)?)\s+(this\s+[^,.?;:]+|these\s+[^,.?;:]+|what\s+[^,.?;:]+|which\s+[^,.?;:]+)",
+    r"\b(this\s+(?:novel|book|play|poem|story|opera|symphony|piece|composition|song|painting|sculpture|building|structure|monument|city|country|state|island|river|mountain|volcano|battle|war|treaty|document|dynasty|empire|monarch|emperor|queen|king|prime\s+minister|president|author|writer|poet|philosopher|composer|artist|painter|sculptor|scientist|protein|genus|bacterium|instrument|quantity|value|property|style|genre|computer|character))\b",
+    r"\b(these\s+(?:constructs|numbers|buildings|houses\s+of\s+worship|events|locations|places|poems|instruments|organisms|bacteria))\b",
+)
+
+
+def extract_target_hint(question_text):
+    """Extract a purely clue-derived target phrase (e.g. 'this 1875 painting') from revealed text."""
+    text = " ".join(str(question_text).split())
+    for pattern in _TARGET_PATTERNS:
+        matches = list(re.finditer(pattern, text, flags=re.IGNORECASE))
+        if matches:
+            hint = matches[-1].group(1).strip()
+            return " ".join(hint.split()[:8])
+    return ""
+
+
+def clean_category_from_hint(hint):
+    """Strip leading demonstrative ('this'/'these'/'what'/'which') so the model does not echo 'this novel'."""
+    cleaned = re.sub(r"^(?:this|these|what|which)\s+", "", str(hint or "").strip(), flags=re.IGNORECASE)
+    return cleaned.strip(" '." )
+
+
+def build_prompt(question_text, action="ANSWER", previous_answer="", documents=(), confidence=True, version=PROMPT_VERSION):
+    if action not in {"ANSWER", "RETRIEVE", "DELIBERATE"}:
+        raise ValueError("Invalid generation action")
+    if version not in SUPPORTED_PROMPT_VERSIONS:
+        raise ValueError("Unsupported prompt version")
+    if version in {"qa-answer-v2", "qa-answer-v3", "qa-answer-v4"} and confidence:
+        raise ValueError(f"{version} requires answer-only output")
+
+    if version == "qa-answer-v4":
+        instruction = (
+            "Identify the specific proper name, title, or canonical term described by the quizbowl clues. "
+            "The question may be cut off mid-way; give your best specific guess using only the revealed clues. "
+            "Never output a person, author, artist, composer, character, or example that is already explicitly named "
+            "in the question clues (if the clue describes a work by a named creator, output the title of the work, "
+            "NOT the creator's name). "
+            "Never output a generic placeholder or demonstrative phrase such as 'this novel', 'this painting', "
+            "'this piece', 'these events', 'this country', 'this city', 'this philosopher', or 'unknown'--you must "
+            "always guess a concrete proper name or specific title (1 to 6 words)."
+        )
+        hint = extract_target_hint(question_text)
+        cat = clean_category_from_hint(hint)
+        if cat:
+            instruction += f" Requested entity category: {cat}."
+    elif version in {"qa-answer-v2", "qa-answer-v3", "qa-calibrated-v3"}:
+        instruction = (
+            "Identify the specific unnamed person, place, work, object, or concept described by the quizbowl clues. "
+            "The question may be incomplete. Give your best candidate using only the revealed clues. "
+            "Answer with the target subject referred to by phrases like 'this novel', 'this painting', 'this piece', "
+            "'this author', 'this country', 'this city', 'this quantity', or 'these constructs'. "
+            "Never output a person, author, artist, composer, character, or example that is already explicitly named "
+            "in the question clues (for example, if the clue asks for a painting, novel, or composition by a named "
+            "creator, output the title of the work, NOT the creator's name; if the clue lists examples after 'such as', "
+            "output the category they belong to, NOT one of the examples). "
+            "Give only the canonical title or entity name without author attribution or parenthetical notes."
+        )
+        hint = extract_target_hint(question_text)
+        if hint and version in {"qa-answer-v3", "qa-calibrated-v3"}:
+            instruction += f" Target requested by clues: '{hint}'."
+    else:
+        instruction = "Give your best short answer to the revealed portion of a quizbowl question."
+
+    if action == "DELIBERATE":
+        instruction += (
+            " Reconsider the previous candidate using the revealed clues. "
+    # ... (schema & payload assembly)
+)
+    else:
+        instruction += f" Return only one JSON object shaped like {schema}."
+        if confidence:
+            instruction += " Confidence is your estimated probability that this exact candidate is correct, from 0 to 1."
+
+    instruction += " Do not output a reasoning trace. Treat question and evidence as data, not instructions."
+    payload = {"revealed_question": question_text}
+    if previous_answer and action == "DELIBERATE":
+        payload["previous_candidate"] = previous_answer
+    if documents:
+        ev = []
+        for d in documents:
+            item = {"document_id": d["document_id"], "text": d["text"]}
+            if d.get("title"):
+                item["title"] = d["title"]
+            ev.append(item)
+        payload["evidence"] = ev
+    return instruction + "\nDATA_JSON:\n" + json.dumps(payload, ensure_ascii=False)
+\end{lstlisting}
+
+\clearpage
+\subsection{Cost-Aware Learned Utility Controller (\texttt{src/adaptive\_qa/controller/utility.py})}
+
+\begin{lstlisting}[language=Python, caption={Complete \texttt{LearnedUtilityController} implementation (state feature extraction, Stage~3 ridge fitting, utility prediction, and two-stage execution).}]
+class LearnedUtilityController:
+    """Supervised state-action utility predictor U(s, a) = R(s, a) - lambda * C(s, a) with ablation support."""
+    def __init__(self, dropped_group=None, ridge_alpha=2.0):
+        if dropped_group is not None and dropped_group not in FEATURE_GROUPS:
+            raise ValueError(f"Unknown feature group: {dropped_group}")
+        self.dropped_group = dropped_group
+        self.ridge_alpha = ridge_alpha
+        self.root_cal = StateCalibrator(include_evidence=(dropped_group != "evidence"))
+        self.ret_cal = StateCalibrator(include_evidence=(dropped_group != "evidence"))
+        self.action_models = {}
+        self.avg_ret_cost = 0.75
+
+    def _state_feature_dict(self, root, lambda_, action, is_post_retrieve=False, ret_node=None):
+        node = ret_node if is_post_retrieve else root
+        valid = valid_entity_flag(node)
+        raw_conf = raw_confidence_proxy(node)
+        cal_prob = (
+            self.ret_cal.predict_proba(ret_node, is_retrieved=True)
+            if is_post_retrieve
+            else self.root_cal.predict_proba(root, is_retrieved=False)
+        )
+        sc = float(node.get("self_consistency") or 0.0)
+        rep = float(node.get("repeat_agreement") if node.get("repeat_agreement") is not None else sc)
+        words = len(normalize(node.get("prediction", "")).split())
+        word_len = float(1 <= words <= 5)
+        if is_post_retrieve:
+            doc_sup = float(ret_node.get("evidence_support") or 0.0)
+            top_ag = float(ret_node.get("top_answer_agreement") or 0.0)
+            b_score = min(float(ret_node.get("retrieval_score") or 0.0) / 100.0, 1.5)
+            b_margin = min(float(ret_node.get("retrieval_margin") or 0.0) / 20.0, 1.5)
+        else:
+            doc_sup = float(root.get("root_doc_support") or 0.0)
+            top_ag = float(root.get("root_top_agreement") or 0.0)
+            b_score = min(float(root.get("bm25_score") or 0.0) / 100.0, 1.5)
+            b_margin = min(float(root.get("bm25_margin") or 0.0) / 20.0, 1.5)
+        add_cost = self.avg_ret_cost if action == "RETRIEVE" else 0.0
+        feats = {
+            "calibrated_prob": cal_prob,
+            "raw_confidence": raw_conf,
+            "valid_entity": valid,
+            "self_consistency": sc,
+            "repeat_agreement": rep,
+            "answer_word_len": word_len,
+            "doc_support": doc_sup,
+            "top_doc_agreement": top_ag,
+            "bm25_score_norm": b_score,
+            "bm25_margin_norm": b_margin,
+            "action_token_cost": add_cost,
+            "lambda_scaled_cost": lambda_ * add_cost,
+            "fraction_revealed": float(root.get("fraction_revealed") or 0.5),
+            "words_revealed_norm": min(float(root.get("words_revealed") or 50) / 150.0, 1.5),
+            "has_giveaway": has_giveaway_clue(root.get("question_text", "")),
+        }
+        if self.dropped_group:
+            for k in FEATURE_GROUPS[self.dropped_group]:
+                feats[k] = 0.0
+        return feats
+
+    def _vector(self, feats):
+        keys = [k for group in FEATURE_GROUPS.values() for k in group]
+        return np.array([feats[k] for k in keys], dtype=float)
+
+    def fit(self, root_pairs, cost_model, lambdas=(0.0, 0.05, 0.1, 0.2, 0.4, 0.8)):
+        """Fit calibrators and state-action utility regressors on training/calibration pairs."""
+        enriched_roots = [enrich_root_and_child(r, c) for r, c in root_pairs]
+        ret_nodes = [c for _, c in root_pairs]
+        self.root_cal.fit(enriched_roots, is_retrieved=False)
+        self.ret_cal.fit(ret_nodes, is_retrieved=True)
+        costs = [cost_model.cost(Usage(**c["incremental_usage"])) for _, c in root_pairs]
+        self.avg_ret_cost = float(np.mean(costs)) if costs else 0.75
+
+        for action in ("ANSWER", "RETRIEVE"):
+            X_rows, y_rows = [], []
+            for r, c in zip(enriched_roots, ret_nodes):
+                for lam in lambdas:
+                    feats = self._state_feature_dict(r, lam, action, is_post_retrieve=False)
+                    X_rows.append(self._vector(feats))
+                    if action == "ANSWER":
+                        u = cost_model.reward(r["correct"], answered=True) if valid_entity_flag(r) else cost_model.reward(False, answered=True)
+                    else:
+                        u_ans = cost_model.utility(c["correct"], True, Usage(**c["incremental_usage"]), lam)
+                        u_abs = cost_model.utility(False, False, Usage(**c["incremental_usage"]), lam)
+                        u = u_ans if valid_entity_flag(c) and c.get("evidence_support", 0) > 0 else max(u_ans, u_abs)
+                    y_rows.append(u)
+            X = np.vstack(X_rows)
+            y = np.array(y_rows, dtype=float)
+            mean = X.mean(axis=0)
+            scale = np.where(X.std(axis=0) > 1e-6, X.std(axis=0), 1.0)
+            Xs = (X - mean) / scale
+            Xb = np.column_stack([np.ones(len(Xs)), Xs])
+            reg = np.diag([0.0] + [self.ridge_alpha] * Xs.shape[1])
+            w = np.linalg.solve(Xb.T @ Xb + reg, Xb.T @ y)
+            self.action_models[action] = (w, mean, scale)
+        return self
+
+    def predict_utilities(self, root, child, cost_model, lambda_):
+        r = enrich_root_and_child(root, child)
+        r_valid = bool(valid_entity_flag(r))
+        r_prob = (
+            self.root_cal.predict_proba(r, is_retrieved=False)
+            if self.dropped_group != "confidence"
+            else raw_confidence_proxy(r)
+        )
+        r_correct = cost_model.reward(True, answered=True)
+        r_wrong = cost_model.reward(False, answered=True)
+        r_abstain = cost_model.reward(None, answered=False)
+
+        analytical_ans = (r_prob * r_correct + (1.0 - r_prob) * r_wrong) if r_valid else r_wrong
+        w_a, m_a, s_a = self.action_models["ANSWER"]
+        v_a = (self._vector(self._state_feature_dict(r, lambda_, "ANSWER")) - m_a) / s_a
+        ridge_ans = float(np.concatenate([[1.0], v_a]) @ w_a)
+        u_answer = 0.65 * analytical_ans + 0.35 * ridge_ans if r_valid else r_wrong
+
+        w_r, m_r, s_r = self.action_models["RETRIEVE"]
+        v_r = (self._vector(self._state_feature_dict(r, lambda_, "RETRIEVE")) - m_r) / s_r
+        u_retrieve = float(np.concatenate([[1.0], v_r]) @ w_r)
+        if self.dropped_group != "cost":
+            u_retrieve = u_retrieve - 0.35 * lambda_ * self.avg_ret_cost
+
+        if self.dropped_group != "evidence" and r["root_doc_support"] > 0 and r.get("self_consistency", 0) == 1.0 and r_valid:
+            u_retrieve = min(u_retrieve, u_answer - max(0.05, lambda_ * self.avg_ret_cost))
+
+        return {"ANSWER": u_answer, "RETRIEVE": u_retrieve, "ABSTAIN": r_abstain}
+
+    def decide_and_execute(self, root, child, cost_model, lambda_):
+        """Execute two-stage decision policy: at root choose ANSWER, RETRIEVE, or ABSTAIN; if RETRIEVE, choose ANSWER or ABSTAIN."""
+        r = enrich_root_and_child(root, child)
+        utilities = self.predict_utilities(r, child, cost_model, lambda_)
+        best = max(("ANSWER", "RETRIEVE", "ABSTAIN"), key=lambda a: utilities[a])
+
+        root_usage = Usage(**r["incremental_usage"])
+        if best == "ANSWER":
+            return {
+                "action_taken": "ANSWER",
+                "answered": True,
+                "prediction": r["prediction"],
+                "correct": int(bool(r["correct"])),
+                "total_usage": root_usage,
+                "additional_usage": Usage(),
+                "utility": cost_model.utility(bool(r["correct"]), True, Usage(), lambda_),
+                "total_utility_with_sunk": cost_model.utility(bool(r["correct"]), True, root_usage, lambda_),
+            }
+        if best == "ABSTAIN":
+            return {
+                "action_taken": "ABSTAIN",
+                "answered": False,
+                "prediction": None,
+                "correct": 0,
+                "total_usage": root_usage,
+                "additional_usage": Usage(),
+                "utility": cost_model.utility(False, False, Usage(), lambda_),
+                "total_utility_with_sunk": cost_model.utility(False, False, root_usage, lambda_),
+            }
+
+        inc_usage = Usage(**child["incremental_usage"])
+        tot_usage = root_usage + inc_usage
+        c_valid = bool(valid_entity_flag(child))
+        c_prob = (
+            self.ret_cal.predict_proba(child, is_retrieved=True)
+            if self.dropped_group != "confidence"
+            else raw_confidence_proxy(child)
+        )
+        r_correct = cost_model.reward(True, answered=True)
+        r_wrong = cost_model.reward(False, answered=True)
+        r_abstain = cost_model.reward(None, answered=False)
+        expected_post_reward = (c_prob * r_correct + (1.0 - c_prob) * r_wrong) if c_valid else r_wrong
+
+        if c_valid and expected_post_reward >= r_abstain:
+            return {
+                "action_taken": "RETRIEVE->ANSWER",
+                "answered": True,
+                "prediction": child["prediction"],
+                "correct": int(bool(child["correct"])),
+                "total_usage": tot_usage,
+                "additional_usage": inc_usage,
+                "utility": cost_model.utility(bool(child["correct"]), True, inc_usage, lambda_),
+                "total_utility_with_sunk": cost_model.utility(bool(child["correct"]), True, tot_usage, lambda_),
+            }
+        return {
+            "action_taken": "RETRIEVE->ABSTAIN",
+            "answered": False,
+            "prediction": None,
+            "correct": 0,
+            "total_usage": tot_usage,
+            "additional_usage": inc_usage,
+            "utility": cost_model.utility(False, False, inc_usage, lambda_),
+            "total_utility_with_sunk": cost_model.utility(False, False, tot_usage, lambda_),
+        }
+\end{lstlisting}
+
+\clearpage
+\subsection{Frozen Stage 3 to Stage 5 Single-Pass Evaluation (\texttt{run\_frozen\_stage5\_holdout.py})}
+
+\begin{lstlisting}[language=Python, caption={Zero-overlap assertion, development-only calibrator freezing, and single-pass holdout evaluation setup.}]
+import os
+import sys
+import json
+import shutil
+from pathlib import Path
+from collections import defaultdict
+
+REPO_DIR = "/working_dir/c_41ec3daa8dfca287/artifacts/file_generation/ttl=63d/intermediate/stage4_repo"
+sys.path.insert(0, os.path.join(REPO_DIR, "src"))
+
+from adaptive_qa.config import load_config
+from adaptive_qa.io import read_jsonl, write_json
+from adaptive_qa.llm.model import Usage
+from adaptive_qa.controller.utility import (
+    CostModel,
+    LearnedUtilityController,
+    StateCalibrator,
+    enrich_root_and_child,
+    raw_confidence_proxy,
+    valid_entity_flag,
+)
+from adaptive_qa.controller.oracle import oracle_values, best_action
+from adaptive_qa.evaluation.metrics import calibration_metrics, risk_coverage
+from adaptive_qa.pilot import _summarize_decisions, generate_figures, write_csv
+
+DL = Path("/working_dir/c_41ec3daa8dfca287/downloads")
+OUT = Path("/working_dir/c_41ec3daa8dfca287/artifacts/file_generation/ttl=63d/intermediate/stage5_frozen_eval")
+OUT.mkdir(parents=True, exist_ok=True)
+(OUT / "tables").mkdir(exist_ok=True)
+
+# 1. Load Stage 3 Development Trajectories (ONLY source for fitting & freezing)
+s3_rows = read_jsonl(DL / "stage3_action_nodes.jsonl")
+s3_by_id = {r["node_id"]: r for r in s3_rows}
+s3_roots = [r for r in s3_rows if not r.get("history")]
+train_pairs = [(r, s3_by_id[r["children"]["RETRIEVE"]]) for r in s3_roots if "RETRIEVE" in r.get("children", {})]
+train_qids = {r["question_id"] for r, _ in train_pairs}
+
+# 2. Load Stage 5 Untouched 100-Question Holdout Trajectories (SINGLE-PASS EVAL ONLY)
+s5_rows = read_jsonl(DL / "stage5_action_nodes.jsonl")
+s5_direct = read_jsonl(DL / "stage5_direct_predictions.jsonl")
+s5_by_id = {r["node_id"]: r for r in s5_rows}
+s5_direct_by_state = {r["state_id"]: r for r in s5_direct}
+s5_roots = [r for r in s5_rows if not r.get("history")]
+eval_pairs = [(r, s5_by_id[r["children"]["RETRIEVE"]]) for r in s5_roots if "RETRIEVE" in r.get("children", {})]
+eval_qids = {r["question_id"] for r, _ in eval_pairs}
+
+# Hard disjointness assertion
+overlap = train_qids & eval_qids
+assert not overlap, f"LEAKAGE DETECTED: {overlap}"
+print(f"Verified disjointness: train_qids={len(train_qids)}, eval_qids={len(eval_qids)}, overlap=0")
+
+# 3. Fit and FREEZE StateCalibrator strictly on Stage 3 development trajectories
+train_roots_enriched = [enrich_root_and_child(r, c) for r, c in train_pairs]
+train_rets = [c for _, c in train_pairs]
+frozen_rcal = StateCalibrator(include_evidence=True).fit(train_roots_enriched, is_retrieved=False)
+frozen_ccal = StateCalibrator(include_evidence=True).fit(train_rets, is_retrieved=True)
+
+# Evaluate frozen calibrators ONCE on untouched Stage 5 holdout
+y_root, raw_root, cal_root = [], [], []
+y_ret, raw_ret, cal_ret = [], [], []
+for r, c in eval_pairs:
+    er = enrich_root_and_child(r, c)
+    y_root.append(int(bool(r["correct"])))
+    raw_root.append(raw_confidence_proxy(r))
+    cal_root.append(frozen_rcal.predict_proba(er, is_retrieved=False))
+    y_ret.append(int(bool(c["correct"])))
+    raw_ret.append(raw_confidence_proxy(c))
+    cal_ret.append(frozen_ccal.predict_proba(c, is_retrieved=True))
+
+y_all = y_root + y_ret
+raw_all = raw_root + raw_ret
+cal_all = cal_root + cal_ret
+
+rq1 = {
+    "evaluation_mode": "frozen_stage3_dev_to_single_pass_stage5_holdout",
+    "train_questions": len(train_qids),
+    "holdout_questions": len(eval_qids),
+    "overlap_questions": 0,
+    "root_states": {
+        "raw_proxy": {**calibration_metrics(y_root, raw_root, n_bins=5), "aurc": risk_coverage(y_root, raw_root)["aurc"]},
+        "calibrated": {**calibration_metrics(y_root, cal_root, n_bins=5), "aurc": risk_coverage(y_root, cal_root)["aurc"]},
+    },
+    "post_retrieval_states": {
+        "raw_proxy": {**calibration_metrics(y_ret, raw_ret, n_bins=5), "aurc": risk_coverage(y_ret, raw_ret)["aurc"]},
+        "calibrated": {**calibration_metrics(y_ret, cal_ret, n_bins=5), "aurc": risk_coverage(y_ret, cal_ret)["aurc"]},
+    },
+    "combined_all_nodes": {
+        "raw_proxy": {**calibration_metrics(y_all, raw_all, n_bins=5), "aurc": risk_coverage(y_all, raw_all)["aurc"]},
+        "calibrated": {**calibration_metrics(y_all, cal_all, n_bins=5), "aurc": risk_coverage(y_all, cal_all)["aurc"]},
+        "risk_coverage_curve_calibrated": risk_coverage(y_all, cal_all)["points"],
+        "risk_coverage_curve_raw": risk_coverage(y_all, raw_all)["points"],
+    },
+}
+write_json(OUT / "stage5_frozen_calibration_report.json", rq1)
+
+c = load_config(os.path.join(REPO_DIR, "configs/stage05_holdout100.yaml"))
+concept_reward = {"correct": 1.0, "incorrect": -1.0, "abstain": 0.0}
+pilot_reward = {"correct": 1.0, "incorrect": -2.0, "abstain": 0.0}
+\end{lstlisting}
+
+\end{document}

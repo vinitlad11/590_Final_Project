@@ -1,47 +1,76 @@
-# Adaptive QA
+# Learning When to Answer, Retrieve, or Reason: A Cost-Aware, Confidence-Calibrated Controller for LLM Question Answering
 
-A cost-aware, confidence-calibrated controller for deciding when an LLM should **answer immediately**, **retrieve evidence**, or **abstain** on QANTA 2021 quizbowl questions under a computational budget.
+**Author:** Vinit Pareshkumar Lad  
+**Advisor:** Dr. Ahmadnia  
+**Program:** M.S. in Computer Science (CS 590), California State University, Dominguez Hills (CSUDH)  
+**Repository:** https://github.com/vinitlad11/590_Final_Project
 
-## Current Scope (Stage 3 Corrective Diagnostic & Stage 4 Protocol)
+---
 
-1. **Strictly Training-Only Wikipedia Evidence Corpus (`scripts/build_wikipedia_corpus.py`):**
-   - Selects the top 500 canonical Wikipedia topics strictly from `qanta.train.2021.12.20.json` (`fold == 'train'`) ranked by training-set question frequency (tie-broken by `sha256('42:' + title)`), with up to four 150-word passages per article.
-   - Zero development, pilot, or test files (`selection.json`, `pilot10.jsonl`, `pilot50.jsonl`, `qanta.dev.2021.12.20.json`) are opened or consulted during corpus construction (`pilot_or_dev_files_consulted = false`).
-2. **Prompting, Normalization & Model-Scale Ablation (`src/adaptive_qa/llm/prompts.py`):**
-   - Prompt version `qa-answer-v4` removes literal placeholder strings (`"short answer"`), converts clue target phrases into clean category labels (`Requested entity category: painting` rather than `'this painting'`) to prevent demonstrative echoing, forbids repeating entities already named in the clue, and enforces strict single-key JSON (`{"answer": "..."}`).
-   - Paired 10-question diagnostic configurations (`configs/stage04_diag10_qwen05b_traincorpus.yaml` and `configs/stage04_diag10_qwen3b_traincorpus.yaml`) isolate the effect of prompt and retrieval repairs on pinned `Qwen/Qwen2.5-0.5B-Instruct` (`7ae557604adf67be50417f59c2c2f167def9a775`) from the model upgrade to pinned `Qwen/Qwen2.5-3B-Instruct` (`aa8e72537993ba99e69dfaafa59ed015b17504d1`).
-3. **Stage 4 Controller & Final Holdout Protocol (`src/adaptive_qa/controller/utility.py`, `src/adaptive_qa/pilot.py`):**
-   - Implements post-hoc logistic confidence calibration (`StateCalibrator`) and expected state-action utility decision making (`LearnedUtilityController`) over actions `ANSWER`, `RETRIEVE`, and `ABSTAIN` under $U(a \mid s) = R(a \mid s) - \lambda C(a)$.
-   - Evaluates 7 policies (Direct Answering, Root Answering, Always-Retrieve RAG, Fixed Confidence Threshold, Low-Confidence Triggered RAG, Learned Utility Controller, and Oracle Upper Bound) using 5-fold question-grouped cross-validation on development data before touching the independent Stage 5 final holdout set.
+## 1. Overview & Protocol Compliance
 
-## Install and Test
+This repository contains the complete, frozen Stage 6 reproducibility package, LaTeX final report, preserved Stage 3 & Stage 5 raw trajectories, and an interactive 200-state live defense simulator for evaluating cost-aware selective question answering on QANTA 2021 Quizbowl questions using `Qwen/Qwen2.5-3B-Instruct`.
 
-Python 3.11 or newer is required. In your local virtual environment:
+All Stage 5 results follow a strict **zero-leakage, single-pass frozen evaluation protocol**:
+- **Strictly Training-Only Corpus:** `data/raw/evidence_corpus_qanta2021_train_top500.jsonl` (`496` non-missing Wikipedia articles, `1,973` passages up to `150` words each, `pilot_or_dev_files_consulted = False`, SHA-256 `7e7d7b4642466531fe2129509b77fd23517b2cecbaa43f18dbc552a2e06901f9`).
+- **Pinned Models & Prompt:** `Qwen/Qwen2.5-3B-Instruct` (`revision: aa8e72537993ba99e69dfaafa59ed015b17504d1`, prompt `qa-answer-v4`, `6.28 GiB` allocated / `7.61 GiB` reserved VRAM on free Colab Tesla T4) and Stage 2/4 baseline `Qwen/Qwen2.5-0.5B-Instruct` (`revision: 7ae557604adf67be50417f59c2c2f167def9a775`).
+- **Development-Only Fitting & Pre-Evaluation Freeze:** Both `StateCalibrator` and `LearnedUtilityController` were fitted exclusively on Stage 3 development trajectories (`n = 50` questions, `100` states) and frozen prior to single-pass evaluation on the untouched Stage 5 holdout (`60` untouched `train` + `40` untouched `dev` = `100` questions, `200` states, `400` nodes, `0/100` overlap with Stage 3).
+- **Approved Threshold Reconciliation (`τ = 0.75` vs. `τ = 0.80`):** Auditing `src/adaptive_qa/pilot.py` (line 328) confirmed that `0.80` was carried over from the Stage 3 evaluation grid while `0.75` was approved in Stage 4. Evaluating `τ = 0.75` directly on preserved Stage 5 outputs confirms **`0/200` holdout states** have raw confidence in `[0.75, 0.80)`, making `τ = 0.75` and `τ = 0.80` empirically identical across all metrics.
 
-```powershell
-.\.venv\Scripts\python.exe -m pip install -e .
-.\.venv\Scripts\python.exe scripts/run_tests.py
+---
+
+## 2. Objective Stage 5 Holdout Results Summary (`n = 200` States)
+
+### Primary Setting (`λ = 0.10`, `R_wrong = -1.0`)
+
+| Policy | Overall Acc | Selective Acc | Cov / Abstain | Ret Rate | Avg Tok | Mean `U` | `U_sunk` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| 1. Direct LLM Answering | 71/200 (35.5%) | 71/200 (35.5%) | 200 / 0 (100% / 0%) | 0/200 (0.0%) | 444.8 | `-0.2900` | `-0.3345` |
+| 2. Root Answering (No Ret) | 71/200 (35.5%) | 71/200 (35.5%) | 200 / 0 (100% / 0%) | 0/200 (0.0%) | 889.8 | `-0.2900` | `-0.3790` |
+| 3. Always-Retrieve RAG | 48/200 (24.0%) | 48/200 (24.0%) | 200 / 0 (100% / 0%) | 200/200 (100%) | 3,334.2 | `-0.7644` | `-0.8534` |
+| **4. Fixed Threshold (`τ = 0.75*`)** | **65/200 (32.5%)** | **65/135 (48.1%)** | **135 / 65 (67.5% / 32.5%)** | **0/200 (0.0%)** | **889.8** | **`-0.0250`** | **`-0.1140`** |
+| 5. Low-Conf Triggered RAG | 59/200 (29.5%) | 59/200 (29.5%) | 200 / 0 (100% / 0%) | 126/200 (63.0%) | 2,395.2 | `-0.5605` | `-0.6495` |
+| 6. Learned Controller (Frozen) | 42/200 (21.0%) | 42/76 (55.3%) | 76 / 124 (38.0% / 62.0%) | 62/200 (31.0%) | 1,670.4 | `-0.0381` | `-0.1270` |
+| 7. Oracle Upper Bound | 79/200 (39.5%) | 79/79 (100.0%) | 79 / 121 (39.5% / 60.5%) | 8/200 (4.0%) | 987.4 | `+0.3852` | `+0.2963` |
+
+- **Primary Trade-Off:** The frozen Learned Controller (`U = -0.0381`) underperforms Fixed Threshold (`U = -0.0250`) by `0.0131` utility in the primary setting because Stage 3 retrieval optimism caused `62/200 (31.0%)` retrievals on a sparse corpus (`29/200 = 14.5%` top-3 alias hits vs. `73/100 = 73.0%` in Stage 3; `31` RAG distractions vs. `8` corrections). It outperforms Always-Retrieve RAG by `+0.7263` utility with `49.9%` fewer tokens.
+- **Calibration Trade-Off (`n = 400` nodes):** Combined ECE fell `-71.2%` (`0.5267 → 0.1518`) and Brier fell `-53.9%` (`0.4489 → 0.2069`), while combined AUROC dropped (`0.7881 → 0.6864`) and AURC rose (`0.5161 → 0.5882`) due to post-retrieval distribution shift (`Root` AUROC remained flat `0.8009 → 0.7966`).
+- **Sensitivity Analyses (Reported Separately):** At `λ ≥ 0.20` (`R_wrong = -1.0`), the controller automatically shuts off retrieval (`0/200`) and reaches positive utility `U = +0.1150` (`40/57 = 70.2%` selective at `57/200 = 28.5%` coverage / `71.5%` abstention). At `R_wrong = -2.0, λ = 0.10`, it leads deployable policies (`U = -0.0983` vs. `-0.3750` Fixed Threshold), albeit at `183/200 (91.5%)` abstention. No formal statistical significance tests were run on `n = 200` states.
+
+---
+
+## 3. Repository Structure (Stage 6 Final Package)
+
+```text
+590_Final_Project/
+├── README.md                                  # Complete documentation & reproduction guide
+├── configs/
+│   └── stage05_holdout100.yaml                # Frozen Stage 5 experiment configuration
+├── demo/
+│   └── adaptive_qa_live_demo.html             # Live 200-state interactive defense simulator
+├── manifests/
+│   ├── stage05_holdout100_manifest.json       # Frozen 100 holdout QIDs (60 train + 40 dev, 0 overlap)
+│   └── frozen_versions.json                   # Pinned model revisions, corpus & raw output SHA-256s
+├── report/
+│   └── CS590_Final_Report.tex                 # CSUDH-formatted Stage 6 Final Report (LaTeX)
+├── results/
+│   ├── raw_trajectories/                      # Preserved Stage 3 & Stage 5 JSONL outputs
+│   └── stage05_frozen_eval/                   # Verified JSON reports, CSV tables, and PNG figures
+├── scripts/
+│   ├── reproduce_stage05_frozen.py            # Zero-GPU single-pass reproduction script
+│   └── run_tests.py                           # Automated 30-test unit suite
+└── src/adaptive_qa/                           # Core package (LLM, BM25, calibrator, controller)
 ```
 
-All 29 unit tests (`tests/test_*.py`) verify data splitting, leakage prevention, training-only corpus selection, BM25 title/stopword indexing, strict JSON parsing, cost/utility calculation, and collection verification.
+---
 
-## Main Files and Configurations
+## 4. Quick Reproduction & Live Simulator
 
-| Path | Purpose |
-| :--- | :--- |
-| `configs/colab_qanta2021_pilot10.yaml` | Historical Stage 2 10-question setup configuration |
-| `configs/stage03_followup10.yaml` | Stage 3 10-question follow-up configuration (`Qwen2.5-3B-Instruct`, `qa-answer-v3`) |
-| `configs/stage03_pilot50.yaml` | Stage 3 50-question development pilot configuration |
-| `configs/stage04_diag10_qwen05b_traincorpus.yaml` | 10-question diagnostic on training-only corpus (`Qwen2.5-0.5B-Instruct`, `qa-answer-v4`) |
-| `configs/stage04_diag10_qwen3b_traincorpus.yaml` | 10-question diagnostic on training-only corpus (`Qwen2.5-3B-Instruct`, `qa-answer-v4`) |
-| `notebooks/STAGE_04_CORRECTIVE_DIAGNOSTIC.ipynb` | Colab notebook for training-only corpus rebuild, `0.5B` vs. `3B` diagnostic, and Stage 4 checks |
-| `scripts/build_wikipedia_corpus.py` | Strictly training-only top-500 Wikipedia corpus builder |
-| `scripts/run.py` | CLI supporting `prepare`, `estimate`, `baseline`, `collect`, `pilot-report`, and `evaluate` |
-| `src/adaptive_qa/controller/utility.py` | Cost model, `StateCalibrator`, and `LearnedUtilityController` |
+### A. Run Automated Unit Tests & Reproduce Stage 5 Frozen Metrics (No GPU Required)
+```bash
+python scripts/run_tests.py
+python scripts/reproduce_stage05_frozen.py
+```
 
-## Stage 5 Final Holdout Protocol & Compliance Rules
-
-- **Untouched 100-Question Holdout (`scripts/prepare_stage5_holdout.py`, `configs/stage05_holdout100.yaml`):** Selects 100 untouched QANTA 2021 text-only questions (`60` untouched `train`-fold + `40` untouched `dev`-fold) strictly disjoint from all 50 Stage 3 development questions (`overlap_with_stage3_pilot50 = 0`), frozen with SHA-256 manifests before inference.
-- **Zero Holdout Fitting / Frozen Single-Pass Evaluation:** The post-hoc calibrator (`StateCalibrator`), utility controller (`LearnedUtilityController`), thresholds, and hyperparameters are fit and frozen strictly on the 50-question Stage 3 development trajectories only. No fitting, cross-validation, tuning, or post-hoc modification is performed on the 100-question holdout, which is evaluated once.
-- **Primary Setting vs. Sensitivity Analyses:** Primary evaluation uses `lambda = 0.1` and `R_wrong = -1.0`. Pre-specified alternatives (`lambda in {0.0, 0.05, 0.2, 0.4, 0.8}` and `R_wrong = -2.0`) are reported strictly as sensitivity analyses.
-- **Complete Policy Reporting:** Every policy reports overall accuracy, selective accuracy paired with coverage/abstention rate, retrieval rate, measured token/call costs, and decision utility, alongside leave-one-group-out ablations and error analysis.
+### B. Launch the Live Interactive Defense Simulator
+Open `demo/adaptive_qa_live_demo.html` directly in Chrome, Edge, or Firefox (no backend server required). All 200 untouched Stage 5 holdout states and exact frozen Stage 3 controller equations are embedded in the file so you can sweep `λ ∈ [0.00, 0.80]`, toggle `R_wrong ∈ {-1.0, -2.0}`, inspect top-3 BM25 passages, and watch the 7-policy leaderboard update in real time.

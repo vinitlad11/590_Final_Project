@@ -1,0 +1,65 @@
+{
+  "project": "Learning When to Answer, Retrieve, or Reason: A Cost-Aware, Confidence-Calibrated Controller for LLM Question Answering",
+  "author": "Vinit Pareshkumar Lad",
+  "advisor": "Dr. Ahmadnia",
+  "institution": "California State University, Dominguez Hills (CS 590)",
+  "repository": "https://github.com/vinitlad11/590_Final_Project",
+  "models": {
+    "primary": {
+      "name": "Qwen/Qwen2.5-3B-Instruct",
+      "revision": "aa8e72537993ba99e69dfaafa59ed015b17504d1",
+      "prompt_version": "qa-answer-v4",
+      "peak_vram_allocated_gib": 6.28,
+      "peak_vram_reserved_gib": 7.61
+    },
+    "baseline": {
+      "name": "Qwen/Qwen2.5-0.5B-Instruct",
+      "revision": "7ae557604adf67be50417f59c2c2f167def9a775"
+    }
+  },
+  "corpus": {
+    "path": "data/raw/evidence_corpus_qanta2021_train_top500.jsonl",
+    "articles": 496,
+    "passages": 1973,
+    "max_words_per_passage": 150,
+    "pilot_or_dev_files_consulted": false,
+    "sha256": "7e7d7b4642466531fe2129509b77fd23517b2cecbaa43f18dbc552a2e06901f9"
+  },
+  "protocol": {
+    "primary_setting": {
+      "lambda": 0.1,
+      "R_wrong": -1.0
+    },
+    "sensitivity_lambdas": [
+      0.0,
+      0.05,
+      0.1,
+      0.2,
+      0.4,
+      0.8
+    ],
+    "sensitivity_R_wrong": -2.0,
+    "approved_fixed_threshold": 0.75,
+    "code_default_threshold": 0.8,
+    "states_in_0_75_to_0_80_band": 0,
+    "threshold_equivalence_verified": true
+  },
+  "preserved_raw_outputs": {
+    "stage3_action_nodes.jsonl": {
+      "bytes": 872713,
+      "sha256": "2f194938ab2bb654e0bf8992f48e62de06eb26343188225c6cbce6e5df5e0a07"
+    },
+    "stage3_direct_predictions.jsonl": {
+      "bytes": 118006,
+      "sha256": "f4ea90d82b0fc9f911fcbb48b0d6a3f49f88e093a50bb2f489e35a1f7ab70eaf"
+    },
+    "stage5_action_nodes.jsonl": {
+      "bytes": 1749718,
+      "sha256": "7c8bd175c76bc46f73c6bac6a7d521eb5c921f6e332eb94868d2005cc3dd8f5b"
+    },
+    "stage5_direct_predictions.jsonl": {
+      "bytes": 239512,
+      "sha256": "9813483e337d5348f264745be641554d76c9f555797cb902cfd35452ff79c192"
+    }
+  }
+}
