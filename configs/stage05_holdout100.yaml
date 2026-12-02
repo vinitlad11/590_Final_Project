@@ -25,16 +25,23 @@ retrieval:
   top_k: 3
   max_doc_words: 150
 controller:
+  # Only RETRIEVE is evaluated in Stage 5; the REASON (deliberation) action is scoped out.
   actions:
   - RETRIEVE
   max_steps: 1
+  # Approved Fixed Confidence Threshold tau = 0.75 (with K=2 samples, any tau in (0.675, 0.825] is identical).
+  fixed_confidence_threshold: 0.75
 evaluation:
   include_wait: false
 reward:
   correct: 1.0
+  # Primary report regime uses incorrect = -1.0; -2.0 is evaluated in sensitivity analysis.
   incorrect: -2.0
   abstain: 0.0
 cost:
+  # Cost weights default to input_tokens_weight=0.001, output_tokens_weight=0.001,
+  # llm_calls_weight=0.0, retrieval_calls_weight=0.0, latency_seconds_weight=0.0.
+  # Total cost is strictly (input_tokens + output_tokens) / 1000; BM25 runs on every state unbilled.
   dollars_weight: 0.0
   input_usd_per_million: null
   output_usd_per_million: null
@@ -43,4 +50,6 @@ budget:
   estimated_input_tokens_per_call: 600
 cache_dir: data/cache_stage05_holdout100
 calibration:
+  # Toggles the legacy Stage 2/3 CLI calibrator only; Stage 5 fits StateCalibrator
+  # directly inside LearnedUtilityController (src/adaptive_qa/controller/utility.py).
   enabled: false

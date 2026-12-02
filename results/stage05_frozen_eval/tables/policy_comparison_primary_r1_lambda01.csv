@@ -1,0 +1,8 @@
+policy,lambda,incorrect_penalty,states,overall_accuracy,selective_accuracy,coverage,abstain_rate,retrieve_rate,mean_utility,mean_utility_with_root_cost,avg_llm_calls,avg_retrieval_calls,avg_total_tokens,avg_additional_tokens,avg_latency_seconds
+1. Direct LLM Answering,0.1,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.3345,1.0,0.0,444.8,0.0,0.606
+2. Root Answering (No Retrieval),0.1,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.379,2.0,0.0,889.8,0.0,1.171
+3. Always-Retrieve RAG,0.1,-1.0,200,0.24,0.24,1.0,0.0,1.0,-0.7644,-0.8534,4.0,1.0,3334.2,2444.4,2.878
+4. Fixed Confidence Threshold,0.1,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.114,2.0,0.0,889.8,0.0,1.171
+5. Low-Confidence Triggered RAG,0.1,-1.0,200,0.295,0.295,1.0,0.0,0.63,-0.5605,-0.6495,3.26,0.63,2395.2,1505.5,2.224
+6. Learned Utility Controller (Proposed),0.1,-1.0,200,0.21,0.5526,0.38,0.62,0.31,-0.0381,-0.127,2.62,0.31,1670.4,780.6,1.72
+7. Oracle Upper Bound,0.1,-1.0,200,0.395,1.0,0.395,0.605,0.04,0.3852,0.2963,2.08,0.04,987.4,97.6,1.239

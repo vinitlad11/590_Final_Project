@@ -286,7 +286,7 @@ def _summarize_decisions(policy_name, decisions, lambda_, reward_wrong):
     }
 
 
-def run_all_policies_cv(pairs, direct_by_state, nodes_by_id, cost_config, reward_config, lambda_=0.1, n_splits=5, seed=42):
+def run_all_policies_cv(pairs, direct_by_state, nodes_by_id, cost_config, reward_config, lambda_=0.1, n_splits=5, seed=42, fixed_threshold=0.75):
     cm = CostModel(cost_config, reward_config)
     policy_decisions = defaultdict(list)
 
@@ -325,7 +325,7 @@ def run_all_policies_cv(pairs, direct_by_state, nodes_by_id, cost_config, reward
             })
 
             raw_p = raw_confidence_proxy(r)
-            if valid_entity_flag(r) and raw_p >= 0.80:
+            if valid_entity_flag(r) and raw_p >= float(fixed_threshold):
                 policy_decisions["4. Fixed Confidence Threshold"].append({
                     "action_taken": "ANSWER", "answered": True, "prediction": r["prediction"], "correct": r_cor,
                     "total_usage": r_usage, "additional_usage": Usage(),

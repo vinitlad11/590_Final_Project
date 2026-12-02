@@ -16,7 +16,7 @@ DEFAULTS = {
               "max_output_tokens": 128, "max_input_tokens": 4096,
               "timeout_seconds": 120, "device": "cpu", "prompt_version": "qa-v1"},
     "retrieval": {"corpus": "data/fixtures/corpus.jsonl", "top_k": 3, "max_doc_words": 180},
-    "controller": {"max_steps": 1, "estimators": 80, "min_samples_leaf": 3,
+    "controller": {"max_steps": 1, "fixed_confidence_threshold": 0.75, "estimators": 80, "min_samples_leaf": 3,
                    "actions": ["RETRIEVE", "DELIBERATE"]},
     "evaluation": {"include_wait": True},
     "calibration": {"enabled": False},

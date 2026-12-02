@@ -103,5 +103,59 @@ def main():
         print(f"  Always-Retrieve RAG: U={u_rag/n:+.4f}")
 
 
+
+def run_bootstrap_and_abstain_audit(s3_pairs, s5_pairs):
+    """Verify Always-Abstain baseline, raw_p proxy clusters, and paired question-clustered bootstrap 95% CIs."""
+    from collections import Counter, defaultdict
+    import numpy as np
+    from adaptive_qa.controller.utility import CostModel, LearnedUtilityController, raw_confidence_proxy, valid_entity_flag
+    from adaptive_qa.llm.model import Usage
+
+    raw_ps = [round(raw_confidence_proxy(r), 4) for r, _ in s5_pairs]
+    below = max(p for p in raw_ps if p < 0.75)
+    above = min(p for p in raw_ps if p >= 0.75)
+    eq = sum(
+        (bool(valid_entity_flag(r)) and raw_confidence_proxy(r) >= 0.75) ==
+        (bool(valid_entity_flag(r)) and r.get("self_consistency", 0.0) >= 1.0)
+        for r, _ in s5_pairs
+    )
+    print(f"\n[Audit] raw_p gap: max<0.75={below:.4f}, min>=0.75={above:.4f}; Fixed(0.75)==(valid&agree): {eq}/{len(s5_pairs)}")
+    print("[Audit] Always-Abstain baseline: U = 0.0000, U_sunk = 0.0000 (0 calls, 0 tokens, 100% abstention)")
+
+    cost_cfg = {
+        "input_tokens_weight": 0.001, "output_tokens_weight": 0.001,
+        "llm_calls_weight": 0.0, "retrieval_calls_weight": 0.0,
+        "latency_seconds_weight": 0.0, "dollars_weight": 0.0,
+        "input_usd_per_million": None, "output_usd_per_million": None,
+    }
+    for r_wrong, lam in [(-1.0, 0.1), (-1.0, 0.2), (-2.0, 0.1)]:
+        cm = CostModel(cost_cfg, {"correct": 1.0, "incorrect": r_wrong, "abstain": 0.0})
+        ctrl = LearnedUtilityController().fit(s3_pairs, cm)
+        by_q = defaultdict(lambda: defaultdict(list))
+        for r, c in s5_pairs:
+            qid = r["question_id"]
+            r_u = Usage(**r["usage"])
+            dec = ctrl.decide_and_execute(r, c, cm, lam)
+            by_q[qid]["learned_u"].append(dec["utility"])
+            by_q[qid]["learned_us"].append(dec["total_utility_with_sunk"])
+            raw_p = raw_confidence_proxy(r)
+            if valid_entity_flag(r) and raw_p >= 0.75:
+                by_q[qid]["fixed_u"].append(cm.utility(bool(r["correct"]), True, Usage(), lam))
+                by_q[qid]["fixed_us"].append(cm.utility(bool(r["correct"]), True, r_u, lam))
+            else:
+                by_q[qid]["fixed_u"].append(0.0)
+                by_q[qid]["fixed_us"].append(cm.utility(False, False, r_u, lam))
+            by_q[qid]["abs"].append(0.0)
+        qids = sorted(by_q.keys())
+        rng = np.random.default_rng(42)
+        idx = rng.integers(0, len(qids), size=(10000, len(qids)))
+        print(f"[Bootstrap B=10000, n=100 Qs] R_wrong={r_wrong}, lambda={lam}:")
+        for lbl, k1, k2 in [("Learned - Fixed (U)", "learned_u", "fixed_u"),
+                            ("Learned - AlwaysAbstain (U)", "learned_u", "abs"),
+                            ("Learned - AlwaysAbstain (U_sunk)", "learned_us", "abs")]:
+            d = np.array([np.mean(by_q[q][k1]) - np.mean(by_q[q][k2]) for q in qids])
+            lo, hi = np.percentile(d[idx].mean(axis=1), [2.5, 97.5])
+            print(f"  {lbl:34s}: {d.mean():+.4f}  95% CI [{lo:+.4f}, {hi:+.4f}]")
+
 if __name__ == "__main__":
     main()

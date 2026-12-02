@@ -13,7 +13,13 @@ data/raw/
 data/processed/
 data/cache*/
 data/experiments/
-results/
+results/*
+# Keep small frozen Stage 3/5 trajectories & evaluation outputs tracked for zero-GPU reproduction
+!results/
+!results/raw_trajectories/
+!results/raw_trajectories/*.jsonl
+!results/stage05_frozen_eval/
+!results/stage05_frozen_eval/**
 model_cache/
 *.safetensors
 *.bin

@@ -1,0 +1,7 @@
+policy,lambda,incorrect_penalty,states,overall_accuracy,selective_accuracy,coverage,abstain_rate,retrieve_rate,mean_utility,mean_utility_with_root_cost,avg_llm_calls,avg_retrieval_calls,avg_total_tokens,avg_additional_tokens,avg_latency_seconds,dropped_group,utility_delta_vs_full
+Full Learned Controller,0.1,-2.0,200,0.05,0.5882,0.085,0.915,0.31,-0.0983,-0.1872,2.62,0.31,1672.3,782.5,1.723,none,0.0
+w/o Confidence Calibration,0.1,-2.0,200,0.275,0.5789,0.475,0.525,0.095,-0.1488,-0.2378,2.19,0.095,1127.7,237.9,1.346,confidence,-0.0505
+w/o Self-Consistency,0.1,-2.0,200,0.055,0.5789,0.095,0.905,0.215,-0.0791,-0.1681,2.43,0.215,1430.6,540.8,1.546,consistency,0.0192
+w/o Evidence / BM25 Support,0.1,-2.0,200,0.205,0.5857,0.35,0.65,0.445,-0.1973,-0.2863,2.89,0.445,2013.0,1123.2,1.958,evidence,-0.099
+w/o Cost Weighting,0.1,-2.0,200,0.07,0.6667,0.105,0.895,0.025,-0.0061,-0.0951,2.05,0.025,950.6,60.8,1.211,cost,0.0922
+w/o Question Progress,0.1,-2.0,200,0.05,0.5263,0.095,0.905,0.325,-0.1224,-0.2113,2.65,0.325,1713.4,823.6,1.749,progress,-0.0241

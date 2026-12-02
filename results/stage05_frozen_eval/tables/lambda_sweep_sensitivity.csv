@@ -1,0 +1,85 @@
+reward_scheme,policy,lambda,incorrect_penalty,states,overall_accuracy,selective_accuracy,coverage,abstain_rate,retrieve_rate,mean_utility,mean_utility_with_root_cost,avg_llm_calls,avg_retrieval_calls,avg_total_tokens,avg_additional_tokens,avg_latency_seconds
+primary_r_minus_1,1. Direct LLM Answering,0.0,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.29,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.0,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.29,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.0,-1.0,200,0.24,0.24,1.0,0.0,1.0,-0.52,-0.52,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.0,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.025,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.0,-1.0,200,0.295,0.295,1.0,0.0,0.63,-0.41,-0.41,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.0,-1.0,200,0.205,0.3628,0.565,0.435,0.89,-0.155,-0.155,3.78,0.89,3060.6,2170.8,2.684
+primary_r_minus_1,7. Oracle Upper Bound,0.0,-1.0,200,0.395,1.0,0.395,0.605,0.04,0.395,0.395,2.08,0.04,987.4,97.6,1.239
+primary_r_minus_1,1. Direct LLM Answering,0.05,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.3122,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.05,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.3345,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.05,-1.0,200,0.24,0.24,1.0,0.0,1.0,-0.6422,-0.6867,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.05,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.0695,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.05,-1.0,200,0.295,0.295,1.0,0.0,0.63,-0.4853,-0.5298,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.05,-1.0,200,0.21,0.5122,0.41,0.59,0.45,-0.0467,-0.0912,2.9,0.45,2024.0,1134.2,1.971
+primary_r_minus_1,7. Oracle Upper Bound,0.05,-1.0,200,0.395,1.0,0.395,0.605,0.04,0.3901,0.3456,2.08,0.04,987.4,97.6,1.239
+primary_r_minus_1,1. Direct LLM Answering,0.1,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.3345,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.1,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.379,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.1,-1.0,200,0.24,0.24,1.0,0.0,1.0,-0.7644,-0.8534,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.1,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.114,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.1,-1.0,200,0.295,0.295,1.0,0.0,0.63,-0.5605,-0.6495,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.1,-1.0,200,0.21,0.5526,0.38,0.62,0.31,-0.0381,-0.127,2.62,0.31,1670.4,780.6,1.72
+primary_r_minus_1,7. Oracle Upper Bound,0.1,-1.0,200,0.395,1.0,0.395,0.605,0.04,0.3852,0.2963,2.08,0.04,987.4,97.6,1.239
+primary_r_minus_1,1. Direct LLM Answering,0.2,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.379,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.2,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.468,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.2,-1.0,200,0.24,0.24,1.0,0.0,1.0,-1.0089,-1.1868,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.2,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.203,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.2,-1.0,200,0.295,0.295,1.0,0.0,0.63,-0.7111,-0.8891,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.2,-1.0,200,0.2,0.7018,0.285,0.715,0.0,0.115,-0.063,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,7. Oracle Upper Bound,0.2,-1.0,200,0.395,1.0,0.395,0.605,0.04,0.3755,0.1975,2.08,0.04,987.4,97.6,1.239
+primary_r_minus_1,1. Direct LLM Answering,0.4,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.4679,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.4,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.6459,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.4,-1.0,200,0.24,0.24,1.0,0.0,1.0,-1.4978,-1.8537,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.4,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.3809,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.4,-1.0,200,0.295,0.295,1.0,0.0,0.63,-1.0122,-1.3681,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.4,-1.0,200,0.2,0.7018,0.285,0.715,0.0,0.115,-0.2409,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,7. Oracle Upper Bound,0.4,-1.0,200,0.38,1.0,0.38,0.62,0.025,0.3562,0.0003,2.05,0.025,949.2,59.4,1.213
+primary_r_minus_1,1. Direct LLM Answering,0.8,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-0.6459,1.0,0.0,444.8,0.0,0.606
+primary_r_minus_1,2. Root Answering (No Retrieval),0.8,-1.0,200,0.355,0.355,1.0,0.0,0.0,-0.29,-1.0018,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,3. Always-Retrieve RAG,0.8,-1.0,200,0.24,0.24,1.0,0.0,1.0,-2.4755,-3.1873,4.0,1.0,3334.2,2444.4,2.878
+primary_r_minus_1,4. Fixed Confidence Threshold,0.8,-1.0,200,0.325,0.4815,0.675,0.325,0.0,-0.025,-0.7368,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,5. Low-Confidence Triggered RAG,0.8,-1.0,200,0.295,0.295,1.0,0.0,0.63,-1.6144,-2.3262,3.26,0.63,2395.2,1505.5,2.224
+primary_r_minus_1,6. Learned Utility Controller (Proposed),0.8,-1.0,200,0.2,0.7018,0.285,0.715,0.0,0.115,-0.5968,2.0,0.0,889.8,0.0,1.171
+primary_r_minus_1,7. Oracle Upper Bound,0.8,-1.0,200,0.355,1.0,0.355,0.645,0.0,0.355,-0.3568,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,1. Direct LLM Answering,0.0,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-0.935,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.0,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-0.935,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.0,-2.0,200,0.24,0.24,1.0,0.0,1.0,-1.28,-1.28,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.0,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-0.375,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.0,-2.0,200,0.295,0.295,1.0,0.0,0.63,-1.115,-1.115,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.0,-2.0,200,0.05,0.4545,0.11,0.89,0.43,-0.07,-0.07,2.86,0.43,1978.9,1089.1,1.943
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.0,-2.0,200,0.395,1.0,0.395,0.605,0.04,0.395,0.395,2.08,0.04,987.4,97.6,1.239
+sensitivity_r_minus_2,1. Direct LLM Answering,0.05,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-0.9572,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.05,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-0.9795,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.05,-2.0,200,0.24,0.24,1.0,0.0,1.0,-1.4022,-1.4467,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.05,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-0.4195,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.05,-2.0,200,0.295,0.295,1.0,0.0,0.63,-1.1903,-1.2348,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.05,-2.0,200,0.05,0.4545,0.11,0.89,0.4,-0.1206,-0.1651,2.8,0.4,1901.7,1011.9,1.889
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.05,-2.0,200,0.395,1.0,0.395,0.605,0.04,0.3901,0.3456,2.08,0.04,987.4,97.6,1.239
+sensitivity_r_minus_2,1. Direct LLM Answering,0.1,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-0.9795,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.1,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.024,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.1,-2.0,200,0.24,0.24,1.0,0.0,1.0,-1.5244,-1.6134,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.1,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-0.464,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.1,-2.0,200,0.295,0.295,1.0,0.0,0.63,-1.2655,-1.3545,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.1,-2.0,200,0.05,0.5882,0.085,0.915,0.31,-0.0983,-0.1872,2.62,0.31,1672.3,782.5,1.723
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.1,-2.0,200,0.395,1.0,0.395,0.605,0.04,0.3852,0.2963,2.08,0.04,987.4,97.6,1.239
+sensitivity_r_minus_2,1. Direct LLM Answering,0.2,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.024,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.2,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.113,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.2,-2.0,200,0.24,0.24,1.0,0.0,1.0,-1.7689,-1.9468,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.2,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-0.553,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.2,-2.0,200,0.295,0.295,1.0,0.0,0.63,-1.4161,-1.594,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.2,-2.0,200,0.07,0.6667,0.105,0.895,0.02,-0.0098,-0.1877,2.04,0.02,938.5,48.8,1.204
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.2,-2.0,200,0.395,1.0,0.395,0.605,0.04,0.3755,0.1975,2.08,0.04,987.4,97.6,1.239
+sensitivity_r_minus_2,1. Direct LLM Answering,0.4,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.1129,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.4,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.2909,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.4,-2.0,200,0.24,0.24,1.0,0.0,1.0,-2.2578,-2.6137,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.4,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-0.7309,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.4,-2.0,200,0.295,0.295,1.0,0.0,0.63,-1.7172,-2.0731,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.4,-2.0,200,0.07,0.7,0.1,0.9,0.0,0.01,-0.3459,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.4,-2.0,200,0.38,1.0,0.38,0.62,0.025,0.3562,0.0003,2.05,0.025,949.2,59.4,1.213
+sensitivity_r_minus_2,1. Direct LLM Answering,0.8,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.2909,1.0,0.0,444.8,0.0,0.606
+sensitivity_r_minus_2,2. Root Answering (No Retrieval),0.8,-2.0,200,0.355,0.355,1.0,0.0,0.0,-0.935,-1.6468,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,3. Always-Retrieve RAG,0.8,-2.0,200,0.24,0.24,1.0,0.0,1.0,-3.2355,-3.9473,4.0,1.0,3334.2,2444.4,2.878
+sensitivity_r_minus_2,4. Fixed Confidence Threshold,0.8,-2.0,200,0.325,0.4815,0.675,0.325,0.0,-0.375,-1.0868,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,5. Low-Confidence Triggered RAG,0.8,-2.0,200,0.295,0.295,1.0,0.0,0.63,-2.3194,-3.0312,3.26,0.63,2395.2,1505.5,2.224
+sensitivity_r_minus_2,6. Learned Utility Controller (Proposed),0.8,-2.0,200,0.07,0.7,0.1,0.9,0.0,0.01,-0.7018,2.0,0.0,889.8,0.0,1.171
+sensitivity_r_minus_2,7. Oracle Upper Bound,0.8,-2.0,200,0.355,1.0,0.355,0.645,0.0,0.355,-0.3568,2.0,0.0,889.8,0.0,1.171
