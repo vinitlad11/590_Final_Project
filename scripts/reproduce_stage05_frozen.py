@@ -102,6 +102,8 @@ def main():
         print(f"  Learned Controller (Frozen): {cor_l}/{n} ({cor_l/n*100:.1f}%) overall, {cor_l}/{ans_l} ({cor_l/ans_l*100:.1f}%) sel @ {ans_l}/{n} ({ans_l/n*100:.1f}%) cov, ret={ret_l}/{n} ({ret_l/n*100:.1f}%), U={u_learned/n:+.4f}")
         print(f"  Always-Retrieve RAG: U={u_rag/n:+.4f}")
 
+    run_bootstrap_and_abstain_audit(train_pairs, eval_pairs)
+
 
 
 def run_bootstrap_and_abstain_audit(s3_pairs, s5_pairs):
